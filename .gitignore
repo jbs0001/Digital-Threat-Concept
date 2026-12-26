@@ -1,6 +1,6 @@
 __pycache__/
 .pytest_cache/
-web/word/
-web/pdf/
+web/data/word.json
+web/data/pdf.json
 web/figures/
 web/cad/

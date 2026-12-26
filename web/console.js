@@ -141,9 +141,10 @@ function library() {
     const L = T.files[S.doc].split('\n'); D.style.maxWidth = '1100px';
     D.innerHTML = `<h1 style="font-size:26px">${esc(S.doc)}</h1><p class="mute">${L.length} lines</p><pre class="code">${L.map((x, i) => `<span class="${i + 1 === S.line ? 'hl' : ''}" ${i + 1 === S.line ? 'id="hl"' : ''}><span class="ln">${i + 1}</span>${linkIds(esc(x)) || ' '}</span>`).join('\n')}</pre>`; $('#hl')?.scrollIntoView({ block: 'center' });
   }
-  $$('[data-u]', D).forEach((b) => b.onclick = async () => { const r = await fetch(b.dataset.u); if (r.ok) save(b.dataset.u.split('/').pop(), await r.blob(), $('#dnote')); else $('#dnote').textContent = 'The file could not be read.'; });
+  $$('[data-u]', D).forEach((b) => b.onclick = async () => { const [dir, name] = b.dataset.u.split('/'), n = $('#dnote'); n.textContent = 'Preparing the file.'; try { let blob; if (dir === 'cad') blob = await (await fetch(b.dataset.u)).blob(); else { packs[dir] ??= await (await fetch(`data/${dir}.json`)).json(); blob = new Blob([Uint8Array.from(atob(packs[dir][name]), (c) => c.charCodeAt(0))], { type: dir === 'pdf' ? 'application/pdf' : 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' }); } save(name, blob, n); } catch { n.textContent = 'The file could not be read.'; } });
 }
 const script = (u) => new Promise((ok, no) => { const s = document.createElement('script'); s.src = u; s.onload = ok; s.onerror = no; document.head.append(s); });
+const packs = {};
 let stopCad = () => {};
 async function cad() {
   const box = $('#cad'), msg = $('#cadp');
