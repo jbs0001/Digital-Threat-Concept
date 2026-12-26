@@ -141,16 +141,16 @@ function library() {
     const L = T.files[S.doc].split('\n'); D.style.maxWidth = '1100px';
     D.innerHTML = `<h1 style="font-size:26px">${esc(S.doc)}</h1><p class="mute">${L.length} lines</p><pre class="code">${L.map((x, i) => `<span class="${i + 1 === S.line ? 'hl' : ''}" ${i + 1 === S.line ? 'id="hl"' : ''}><span class="ln">${i + 1}</span>${linkIds(esc(x)) || ' '}</span>`).join('\n')}</pre>`; $('#hl')?.scrollIntoView({ block: 'center' });
   }
-  $$('[data-u]', D).forEach((b) => b.onclick = async () => { const [dir, name] = b.dataset.u.split('/'), n = $('#dnote'); n.textContent = 'Preparing the file.'; try { let blob; if (dir === 'cad') blob = await (await fetch(b.dataset.u)).blob(); else { packs[dir] ??= await (await fetch(`data/${dir}.json`)).json(); blob = new Blob([Uint8Array.from(atob(packs[dir][name]), (c) => c.charCodeAt(0))], { type: dir === 'pdf' ? 'application/pdf' : 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' }); } save(name, blob, n); } catch { n.textContent = 'The file could not be read.'; } });
+  $$('[data-u]', D).forEach((b) => b.onclick = async () => { const [dir, name] = b.dataset.u.split('/'), n = $('#dnote'); n.textContent = 'Preparing the file.'; try { let blob; if (dir === 'cad' && !name.endsWith('.glb')) blob = await (await fetch(b.dataset.u)).blob(); else { blob = new Blob([await unpack(dir, name)], { type: dir === 'cad' ? 'model/gltf-binary' : dir === 'pdf' ? 'application/pdf' : 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' }); } save(name, blob, n); } catch { n.textContent = 'The file could not be read.'; } });
 }
 const script = (u) => new Promise((ok, no) => { const s = document.createElement('script'); s.src = u; s.onload = ok; s.onerror = no; document.head.append(s); });
-const packs = {};
+const packs = {}, unpack = async (dir, name) => { packs[dir] ??= await (await fetch(`data/${dir}.json`)).json(); return Uint8Array.from(atob(packs[dir][name]), (c) => c.charCodeAt(0)); };
 let stopCad = () => {};
 async function cad() {
   const box = $('#cad'), msg = $('#cadp');
   try {
     if (!window.THREE) { await script('vendor/three.min.js'); await script('vendor/GLTFLoader.js'); await script('vendor/OrbitControls.js'); }
-    const buf = await (await fetch('cad/CAIRN_RSU_assembly.glb')).arrayBuffer(), g = await new Promise((ok, no) => new THREE.GLTFLoader().parse(buf, '', ok, no)); if (!box.isConnected) return;
+    const buf = (await unpack('cad', 'CAIRN_RSU_assembly.glb')).buffer, g = await new Promise((ok, no) => new THREE.GLTFLoader().parse(buf, '', ok, no)); if (!box.isConnected) return;
     const sc = new THREE.Scene(), cam = new THREE.PerspectiveCamera(34, 1, 0.1, 500), r = new THREE.WebGLRenderer({ antialias: true, alpha: true }); r.setPixelRatio(Math.min(devicePixelRatio, 2)); r.outputEncoding = THREE.sRGBEncoding; r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFSoftShadowMap; box.prepend(r.domElement);
     sc.add(new THREE.HemisphereLight(0xffffff, 0x9aa6c4, 0.75)); const m = g.scene; sc.add(m);
     const bb = new THREE.Box3().setFromObject(m), c = bb.getCenter(new THREE.Vector3()), z = bb.getSize(new THREE.Vector3()).length(); cam.near = z / 200; cam.far = z * 60; m.position.set(-c.x, -bb.min.y, -c.z); const h = bb.max.y - bb.min.y;
@@ -211,6 +211,7 @@ async function send(q) {
 /* ---------- frame ---------- */
 const VIEWS = { overview, trace, impact, requirements, library, changes, ask };
 function route() {
+  if (!T.documents) return;                       // still loading; boot calls route when the data is in
   const h = location.hash.slice(1), v = Object.keys(VIEWS).find((k) => h === k || h.startsWith(k + '-')) || 'overview', id = bySlug[h.slice(v.length + 1)];
   if (id && v === 'trace') S.trace = id; if (id && v === 'library') S.doc = id;
   stopCad(); stopCad = () => {}; $$('#nav a').forEach((a) => { if (a.getAttribute('href') === '#' + v) { a.setAttribute('aria-current', 'page'); a.parentNode.scrollLeft = a.offsetLeft - a.parentNode.offsetLeft - 60; } else a.removeAttribute('aria-current'); });
