@@ -142,10 +142,10 @@
   "needs": "To “{a}”, the radar needs {b}."
  },
  "names": {
-  "SYS-010": "See small aircraft at 60 nautical miles",
-  "SYS-020": "Hear aircraft transponders at 120 nautical miles",
+  "SYS-010": "See small aircraft from far away",
+  "SYS-020": "Hear transponders from far away",
   "SYS-030": "Two radars watching every spot",
-  "SYS-040": "Refresh every aircraft within 5 seconds",
+  "SYS-040": "Refresh the picture every 5 seconds",
   "SYS-050": "Place aircraft within 50 meters",
   "SYS-060": "Stay accurate in hard turns",
   "SYS-070": "Get speed right in hard turns",
@@ -153,7 +153,7 @@
   "SYS-090": "Almost no false aircraft",
   "SYS-100": "Keep working when one radar fails",
   "SYS-110": "Show aircraft within 1.5 seconds",
-  "SYS-120": "Be available 99.99 percent of the time",
+  "SYS-120": "Work 99.99% of the time",
   "SYS-130": "Plug into existing air traffic systems",
   "SYS-140": "Grow from 2 to 12 radars",
   "SYS-150": "Stay under the road weight limit",
@@ -163,7 +163,7 @@
   "SYS-190": "Stay upright in a severe storm",
   "SYS-200": "Work from -30 to 50 degrees Celsius",
   "SYS-210": "Still see through an ice storm",
-  "SYS-220": "Keep 20 percent of power in reserve",
+  "SYS-220": "Keep 20% of power in reserve",
   "SYS-230": "Run 15 minutes on battery",
   "SYS-240": "Be controlled from a distance",
   "SYS-250": "Be repaired by one person in an hour",
@@ -183,7 +183,7 @@
   "HW-070": "Losing a few modules is no emergency",
   "HW-080": "Receiver is quiet enough",
   "HW-090": "Electronics stay cool enough",
-  "HW-100": "Antenna turns at a steady 12.5 turns a minute",
+  "HW-100": "Antenna turns at a steady speed",
   "HW-110": "Direction is read precisely",
   "HW-120": "Motor cuts out in half a second",
   "HW-130": "Transponder bearing is precise",
@@ -205,10 +205,10 @@
   "SW-NFT-010": "Put all radars on one map",
   "SW-NFT-020": "Match each report to the right aircraft",
   "SW-NFT-030": "Confirm an aircraft after three sightings",
-  "SW-NFT-040": "Follow both straight flight and turns",
+  "SW-NFT-040": "Follow straight flight and turns",
   "SW-NFT-050": "Know how sure it is",
-  "SW-NFT-060": "Correct radars that point slightly off",
-  "SW-NFT-070": "Correct radars that measure slightly long or short",
+  "SW-NFT-060": "Correct misaligned radars",
+  "SW-NFT-070": "Correct radars that misjudge distance",
   "SW-NFT-080": "Coast briefly when an aircraft disappears",
   "SW-NFT-090": "Throw away late reports",
   "SW-NFT-100": "Ignore unknown radars",
@@ -225,11 +225,11 @@
   "SW-SIM-020": "Simulate realistic radar errors",
   "SW-SIM-030": "Give repeatable simulation results",
   "scanTime": "Time for one antenna turn",
-  "dwellHits": "Radar pulses landing on an aircraft",
+  "dwellHits": "Radar pulses per aircraft",
   "psrWavelength": "Radar wavelength",
   "psrUnambiguousRange": "Farthest range without echo mix-ups",
   "psrDetectionRange": "How far the radar sees",
-  "psrRangeMargin": "Spare radar signal at 60 nautical miles",
+  "psrRangeMargin": "Spare radar signal",
   "ssrReplyLevel": "Transponder reply strength",
   "ssrLinkMargin": "Spare transponder signal",
   "crossRangeError": "Sideways error of one radar",
@@ -243,9 +243,9 @@
   "stabilityFactor": "Resistance to tipping",
   "averageRfPower": "Average radio power sent out",
   "transmitterPower": "Electricity the transmitter uses",
-  "totalLoad": "Electricity used on the hottest day",
-  "icingLoad": "Electricity used in an ice storm",
-  "powerMargin": "Generator power left in reserve",
+  "totalLoad": "Electricity on the hottest day",
+  "icingLoad": "Electricity in an ice storm",
+  "powerMargin": "Generator power in reserve",
   "batteryTime": "Time on battery",
   "heatLoad": "Heat to remove",
   "coolingMargin": "Spare cooling",
@@ -355,7 +355,7 @@
   "ambientTemperature": "Hottest outside temperature",
   "moduleCount": "Amplifiers in the transmitter",
   "moduleThermalResistance": "How hard it is to cool each amplifier",
-  "mtbfTransmitter": "Hours between transmitter failures",
+  "mtbfTransmitter": "Hours between breakdowns",
   "mtbfDrive": "Hours between motor failures",
   "mtbfSsr": "Hours between transponder radar failures",
   "mtbfProcessing": "Hours between computer failures",
@@ -391,7 +391,7 @@
   "skinYield": "Strength of the antenna metal",
   "supportHalfSpacing": "Spacing of the antenna supports",
   "NEED-01": "One picture for the whole region",
-  "NEED-02": "See aircraft without a transponder",
+  "NEED-02": "See aircraft with no transponder",
   "NEED-03": "Help keep aircraft safely apart",
   "NEED-04": "No gap when one radar fails",
   "NEED-05": "Move and set up within a day",
@@ -413,9 +413,9 @@
   "UC-07": "Watch over distant radars",
   "UC-08": "Repair a broken radar",
   "UC-09": "Work through bad weather",
-  "HAZ-01": "An aircraft shown in the wrong place",
+  "HAZ-01": "Aircraft shown in the wrong place",
   "HAZ-02": "The whole picture goes blank",
-  "HAZ-03": "An aircraft missing from the screen",
+  "HAZ-03": "Aircraft missing from the screen",
   "HAZ-04": "An old position shown as new",
   "HAZ-05": "Two aircraft swapped on screen",
   "HAZ-06": "Fake data fed in",
@@ -423,7 +423,7 @@
   "HAZ-08": "Radio energy reaching the public",
   "HAZ-09": "A radar blown over",
   "HAZ-10": "Electric shock",
-  "HAZ-11": "A collision warning that comes late in a turn",
+  "HAZ-11": "Late collision warning in a turn",
   "TC-ANA-01": "Calculate how far the radar sees",
   "TC-ANA-02": "Calculate how often the network is up",
   "TC-ANA-03": "Calculate the delay to the screen",
@@ -489,14 +489,14 @@
   "CAIRN-IDD-001": "Dictionary of data and numbers",
   "CAIRN-SVD-001": "What is in this software version",
   "CAIRN-ANA-001": "Study: how far the radar sees",
-  "CAIRN-ANA-002": "Study: how accurate the picture is",
+  "CAIRN-ANA-002": "Study: picture accuracy",
   "CAIRN-ANA-003": "Study: weight",
   "CAIRN-ANA-004": "Study: wind",
   "CAIRN-ANA-005": "Study: heat",
   "CAIRN-ANA-006": "Study: electricity",
   "CAIRN-ANA-007": "Study: breakdowns and repair",
   "CAIRN-ANA-008": "Study: delays",
-  "CAIRN-ANA-009": "Study: how fast to turn the antenna",
+  "CAIRN-ANA-009": "Study: best antenna speed",
   "CAIRN-ANA-010": "Study: ice on the antenna",
   "CAIRN-SAF-001": "What could hurt someone",
   "CAIRN-SAF-002": "How each part can fail",
@@ -520,7 +520,7 @@
   "ECR-006": "Teach the software about turns",
   "ECR-007": "Say exactly what working in ice means",
   "ECR-008": "Heat only the antenna face",
-  "PR-001": "Aircraft shown too far from their true position",
+  "PR-001": "Aircraft shown off position",
   "PR-002": "Water got into the shelter",
   "PR-003": "Wrong speed in hard turns",
   "PR-004": "A late report could show a false aircraft",
@@ -600,6 +600,196 @@
   "PR-005": [
    "Engineers worried that ice would break the antenna. It will not. But ice of this thickness reflects radio waves, so the radar cannot see far enough.",
    "Still open. A heated antenna face is waiting for approval."
+  ]
+ },
+ "web": {
+  "ops": [
+   "NEED-01",
+   "NEED-02",
+   "NEED-03",
+   "NEED-05",
+   "NEED-09"
+  ],
+  "se": [
+   "SYS-010",
+   "SYS-040",
+   "SYS-050",
+   "SYS-070",
+   "SYS-150",
+   "SYS-120",
+   "SYS-210",
+   "SYS-220"
+  ],
+  "rf": [
+   "psrPeakPower",
+   "psrDetectionRange",
+   "scanTime",
+   "faceIce",
+   "network.rsu.psr"
+  ],
+  "mech": [
+   "rotationRate",
+   "psrAntennaMass",
+   "grossMass",
+   "drivePower",
+   "CRN-1100"
+  ],
+  "pwr": [
+   "generatorRating",
+   "deicingPower",
+   "powerMargin"
+  ],
+  "sw": [
+   "SW-NFT-040",
+   "SW-NFT-060",
+   "code:imm.py",
+   "network.nfn.tracker"
+  ],
+  "te": [
+   "TC-NET-01",
+   "TC-NET-02",
+   "TC-FAT-10",
+   "TC-ANA-07"
+  ],
+  "ms": [
+   "CAIRN-ANA-002",
+   "CAIRN-ANA-009",
+   "CAIRN-ANA-010"
+  ],
+  "saf": [
+   "HAZ-01",
+   "HAZ-03",
+   "HAZ-11"
+  ],
+  "rel": [
+   "mtbfTransmitter",
+   "networkAvailability",
+   "CAIRN-ANA-007"
+  ],
+  "cm": [
+   "ECR-006",
+   "ECR-008",
+   "PR-003",
+   "PR-005"
+  ]
+ },
+ "groups": {
+  "must": {
+   "name": "What it must do",
+   "teams": [
+    "ops",
+    "se"
+   ]
+  },
+  "built": {
+   "name": "What gets built",
+   "teams": [
+    "rf",
+    "mech",
+    "pwr",
+    "sw"
+   ]
+  },
+  "proof": {
+   "name": "How we know it works",
+   "teams": [
+    "te",
+    "ms",
+    "saf",
+    "rel"
+   ]
+  },
+  "order": {
+   "name": "How it changes",
+   "teams": [
+    "cm"
+   ]
+  }
+ },
+ "short": {
+  "derives": [
+   "written to meet it",
+   "the reason for it"
+  ],
+  "satisfied by": [
+   "has to deliver it",
+   "a job it has to do"
+  ],
+  "verified by": [
+   "checks it",
+   "checked by it"
+  ],
+  "implemented by": [
+   "does this job",
+   "the job it does"
+  ],
+  "run by": [
+   "part of this check",
+   "the check it belongs to"
+  ],
+  "feeds": [
+   "calculated from it",
+   "used to calculate it"
+  ],
+  "constrains": [
+   "depends on it",
+   "decides whether it is met"
+  ],
+  "sizes": [
+   "sized by it",
+   "sets its size or weight"
+  ],
+  "built as": [
+   "the real part",
+   "the design behind it"
+  ],
+  "used in": [
+   "relies on it",
+   "something it relies on"
+  ],
+  "listed in": [
+   "lists it",
+   "on its list"
+  ],
+  "cited in": [
+   "refers to it",
+   "referred to here"
+  ],
+  "input to": [
+   "uses it as a setting",
+   "a setting it uses"
+  ],
+  "controlled by": [
+   "keeps this danger in check",
+   "a danger it holds back"
+  ],
+  "concerns": [
+   "at risk",
+   "a risk to it"
+  ],
+  "changes": [
+   "altered by it",
+   "a request that alters it"
+  ],
+  "affects": [
+   "not met because of it",
+   "a problem with it"
+  ],
+  "raised": [
+   "found by it",
+   "how it was found"
+  ],
+  "leads to": [
+   "the fix",
+   "the problem behind it"
+  ],
+  "included in": [
+   "includes it",
+   "part of it"
+  ],
+  "needs": [
+   "needed for it",
+   "needs it"
   ]
  }
 }

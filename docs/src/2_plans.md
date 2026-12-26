@@ -111,7 +111,7 @@ Every item belongs to one of eleven engineering domains. The domain says which d
 
 {{domains}}
 
-The opening page of the console draws the domains as teams, under plain names. It answers a question that a requirements matrix cannot: which disciplines must talk to each other, and about what. Each connection has a sentence that says what passes between the two teams, with real examples behind it. A change is told as a short story in the order a person would ask about it: the idea, what moves, which promises are affected, what must be checked again, who has to update their work, whether it is still safe, and how it ended.
+The opening page of the console is a web of about fifty key items under plain names, grouped by the domain that owns them, with the threads between them. Pointing at a name lights only its own threads. Clicking it puts it in the center with everything it touches. One button shows every item and thread. It answers a question that a requirements matrix cannot: which disciplines must talk to each other, and about what. Each connection has a sentence that says what passes between the two teams, with real examples behind it. A change is told as a short story that draws its threads chapter by chapter, in the order a person would ask about it: the idea, what moves, which promises are affected, what must be checked again, who has to update their work, whether it is still safe, and how it ended.
 
 The plain names and sentences are kept in docs/plain_language.json. The build fails if a connection or a kind of link has no plain sentence. Numbers in the stories come from the model formulas, so only the opening and closing sentences are written by hand.
 

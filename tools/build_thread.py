@@ -403,7 +403,11 @@ if left: sys.exit(f"plain names for unknown items: {left}")
 need = {"|".join(sorted((N[l["from"]]["domain"], N[l["to"]]["domain"]))) for l in L if l["type"] != "listed in"}
 need = {k for k in need if len(set(k.split("|"))) == 2}
 if need - set(PLAIN["pairs"]): sys.exit(f"no plain sentence for {need - set(PLAIN['pairs'])}")
-if {l["type"] for l in L} - set(PLAIN["links"]): sys.exit("a link type has no plain sentence")
+ids = {n["name"]: n["id"] for n in N.values() if n.get("name")}
+PLAIN["web"] = {d: [ids.get(x, x) for x in xs] for d, xs in PLAIN["web"].items()}
+wrong = [x for d, xs in PLAIN["web"].items() for x in xs if x not in N or N[x]["domain"] != d]
+if wrong: sys.exit(f"opening web: unknown item or wrong team for {wrong}")
+if {l["type"] for l in L} - set(PLAIN["links"]) or {l["type"] for l in L} - set(PLAIN["short"]): sys.exit("a link type has no plain sentence")
 
 # --- audit ---------------------------------------------------------------
 deg = defaultdict(int)

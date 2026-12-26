@@ -23,7 +23,7 @@ The record covers the engineering V from stakeholder needs to accreditation. One
 
 | View | Question it answers |
 |---|---|
-| Start here | In plain English: what does each team do, how do they connect, and what happens when something changes? |
+| Start here | An interactive web of key items and threads in plain English: what connects to what, and how does a change ripple through it? |
 | Overview | Where does each item sit on the engineering V, and what needs a decision? |
 | Trace | What does this one item come from and lead to? |
 | Impact | What happens to every margin and verdict if this value changes? |
