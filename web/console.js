@@ -15,7 +15,8 @@ const go = (h) => { if (location.hash === '#' + h) route(); else location.hash =
 const open = (id) => { S.trace = id; go('trace-' + slug(id)); };
 
 /* ---------- system map ---------- */
-const M = S.map = { mode: 'home', id: null, step: 0, value: null, answer: null, q: '', past: [] };
+const M = S.map = { mode: 'home', id: null, step: 0, value: null, at: null, over: null, answer: null, q: '', past: [] };
+const here = () => ({ mode: M.mode, id: M.id, step: M.step, value: M.value, at: M.at, over: M.over, top: $('#mp')?.scrollTop || 0 });
 const dname = (d) => T.domains[d], pl = (id) => T.nodes[id].plain;
 const it = (id, text) => `<button class="it" data-item="${esc(id)}">${esc(text || pl(id))}</button>`;
 const says = (l) => esc(T.plain.links[l.type]).replace('{a}', () => it(l.from)).replace('{b}', () => it(l.to));
@@ -24,8 +25,13 @@ const some = (rows, n = 5) => rows.length <= n + 1 ? rows.join('') : rows.slice(
 const li = (h, extra = '') => `<div class="ln">${h}${extra}</div>`;
 const count = (n, w, many) => `${n} ${n === 1 ? w : many || w + 's'}`;
 const tally = (ids, w, many) => { const c = {}; for (const i of ids) c[T.nodes[i].domain] = (c[T.nodes[i].domain] || 0) + 1; return Object.fromEntries(Object.entries(c).map(([d, n]) => [d, { t: count(n, w, many) }])); };
-function show(mode, id = null, keep) { if (!keep) M.past.push([M.mode, M.id, M.step]); Object.assign(M, { mode, id, step: 0, value: null, answer: null }); if ($('#stage0')) { drawMap(); $('#mp').scrollTop = 0; if (innerWidth < 1100) scrollTo({ top: 0 }); } }
-const follow = (id) => show(['change', 'problem'].includes(T.nodes[id].type) ? 'story' : 'item', id);
+function show(mode, id = null, keep) { if (!keep) M.past.push(here()); Object.assign(M, { mode, id, step: 0, value: null, at: null, over: null, answer: null }); if ($('#stage0')) { drawMap(); $('#mp').scrollTop = 0; if (innerWidth < 1100) scrollTo({ top: 0 }); } }
+/* A document opens beside the web. at: the item to land on. A change being followed stays visible in the documents it opens. */
+const follow = (id, at) => {
+  if (!isDoc(id)) return show(['change', 'problem'].includes(T.nodes[id].type) ? 'story' : 'item', id);
+  const over = M.mode === 'story' ? overlayOf(M.id, M.value ?? storyOf(M.id).to) : M.mode === 'doc' ? M.over : null; M.past.push(here()); Object.assign(M, { mode: 'doc', id, step: 0, value: null, at: at || null, over, answer: null });
+  if ($('#stage0')) { drawMap(); if (innerWidth < 1100 && !at && !M.over) scrollTo({ top: 0 }); }
+};
 
 /* A change, told in the order a person would ask about it. */
 function storyOf(id) {
@@ -55,7 +61,7 @@ function storyOf(id) {
     if (pr.ecr) { const f = T.changes.ecrs.find((x) => x.id === pr.ecr); out.push({ t: 'The proposed fix', x: esc(T.plain.tales[f.id][0]), ids: [f.id, ...Object.keys(f.params).map((k) => T.byName[k].id), ...Object.keys(f.reqs)], rows: [li(it(f.id, 'Follow this fix as its own story'))], d: tally([...Object.keys(f.params).map((k) => T.byName[k].id), ...Object.keys(f.reqs)], 'part of the fix', 'parts of the fix') }); }
     out.push({ t: pr.status === 'Closed' ? 'How it ended' : 'Where it stands', x: esc(tale[1]), ids: [], rows: [], d: { cm: { t: pr.status === 'Closed' ? 'solved' : 'still open', good: pr.status === 'Closed', bad: pr.status !== 'Closed' } } });
   } else {
-    const to = M.value ?? +(n.value ? n.value * 1.2 : 1).toPrecision(3), c = compare({}, { [n.name]: to });
+    const to = M.value ?? +(n.value ? n.value * 1.2 : 1).toPrecision(3), c = compare({}, { [n.name]: to }); out.to = to;
     out.push({ t: 'Suppose it changed', ids: [id], x: `${esc(n.text)} Today it is <b>${esc(withUnit(n.value, n.unit))}</b>.`, rows: [`<div class="row" style="margin:10px 0"><label for="mval">Try</label><input id="mval" type="number" step="any" value="${to}" style="width:130px"><span>${esc(unit(n.unit))}</span></div>`], d: { [n.domain]: { t: 'the change' } } });
     effects(c); if (out.length < 2) out.push({ t: 'Nothing else moves', x: 'No other result depends on this number.', rows: [], d: {} });
   }
@@ -64,26 +70,28 @@ function storyOf(id) {
 
 function map() {
   layoutMap(); for (const [k, g] of Object.entries(T.plain.groups)) for (const d of g.teams) WEB.group[d] = 'g-' + k;
-  main.innerHTML = `<div id="mapg"><section class="msec"><h1 id="mh">Pull one thread and see what moves</h1><div class="chips quick"><b>Watch a change ripple:</b>${T.plain.stories.map((x) => `<button data-q="${x.id}">${esc(x.title)}</button>`).join('')}</div><div class="webbar"><p id="say" role="status"></p><div class="row" id="wctl"></div></div><div id="stage0"><svg id="web" role="group" aria-label="Web of connected items"></svg><figure id="hubf"><img id="hub" alt=""><figcaption id="hubt"></figcaption></figure></div><p class="keyline">${Object.entries(T.plain.groups).map(([k, g]) => `<span class="g-${k}">${esc(g.name)}</span>`).join('')}</p></section><aside class="panel" id="mp" aria-live="polite"></aside></div>`;
+  main.innerHTML = `<div id="mapg"><section class="msec"><h1 id="mh">Pull one thread and see what moves</h1><div class="chips quick"><b>Watch a change ripple:</b>${T.plain.stories.map((x) => `<button data-q="${x.id}">${esc(x.title)}</button>`).join('')}</div><div class="webbar"><p id="say" role="status"></p><div class="row" id="wctl"></div></div><div id="stage0"><svg id="web" role="group" aria-label="Web of connected items"></svg><figure id="hubf"><img id="hub" alt=""><figcaption id="hubt"></figcaption></figure></div><p class="keyline">${Object.entries(T.plain.groups).map(([k, g]) => `<span class="g-${k}">${esc(g.name)}</span>`).join('')}<span class="pk">A document you can open</span></p></section><aside class="panel" id="mp" aria-live="polite"></aside></div>`;
   const s = $('#web'), hit = (e) => { const n = e.target.closest?.('[data-web]'), t = e.target.closest?.('[data-th]'); return n && !n.classList.contains('later') ? n.dataset.web : t ? +t.dataset.th : null; }; let cur = null;
   const near = (e) => { if (!WEB.state?.dense) return hit(e); const r = s.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top; let best = null, bd = 26; for (const [id, [px, py]] of Object.entries(WEB.state.pos)) { const q = Math.hypot((px - x) * .55, (py - y) * 2.2); if (q < bd) { bd = q; best = id; } } return best; };
-  const probe = (k) => { if (k === cur) return; cur = k; lightWeb(s, k); speak(k); };
+  const probe = (k) => { if (k === cur) return; cur = k; lightWeb(s, k); speak(k); if (M.mode === 'doc') M.doc?.light(typeof k === 'string' ? k : M.hold); };
   s.onpointermove = (e) => { if (e.pointerType !== 'touch') probe(near(e)); }; s.onpointerleave = () => probe(null); s.onfocusin = (e) => probe(hit(e)); s.onfocusout = () => probe(null);
-  const act = (e) => { const h = e.target.closest?.('[data-team]'); if (h) { show('team', h.dataset.team); return; } const k = near(e); if (typeof k === 'string') follow(k); else if (typeof k === 'number') { const t = WEB.state.links[k], o = t.a === '*' ? t.b : t.a; follow(o); } };
+  const act = (e) => { const h = e.target.closest?.('[data-team]'); if (h) { show('team', h.dataset.team); return; } const k = near(e); if (M.mode === 'doc' && k !== null) { const id = typeof k === 'string' ? k : WEB.state.links[k].a === '*' ? WEB.state.links[k].b : WEB.state.links[k].a; if (T.places[M.id][id]) { M.nth = M.hold === id ? (M.nth || 0) + 1 : 0; M.hold = id; M.doc.jump(id, M.nth); speak(id); } else follow(id); return; } if (typeof k === 'string') follow(k); else if (typeof k === 'number') { const t = WEB.state.links[k], o = t.a === '*' ? t.b : t.a; follow(o); } };
   s.onclick = act; s.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); act(e); } };
-  $('#wctl').onclick = (e) => { const k = e.target.id; if (k === 'mnext' || k === 'mprev') { M.step += k === 'mnext' ? 1 : -1; M.answer = null; drawMap(); $('#' + k)?.focus({ preventScroll: true }); return; } if (k !== 'dense') return; M.dense = !M.dense; if (M.mode !== 'home' && M.mode !== 'team') { M.past.push([M.mode, M.id, M.step]); Object.assign(M, { mode: 'home', id: null, step: 0 }); } drawMap(); };
+  $('#wctl').onclick = (e) => { const k = e.target.id; if (k === 'mnext' || k === 'mprev') { M.step += k === 'mnext' ? 1 : -1; M.answer = null; drawMap(); $('#' + k)?.focus({ preventScroll: true }); return; } if (k !== 'dense') return; M.dense = !M.dense; if (M.mode !== 'home' && M.mode !== 'team') { M.past.push(here()); Object.assign(M, { mode: 'home', id: null, step: 0, at: null, over: null }); } drawMap(); };
   $$('.quick [data-q]').forEach((b) => b.onclick = () => show('story', b.dataset.q));
   let w0 = 0; new ResizeObserver(() => { const w = s.clientWidth; if (s.isConnected && Math.abs(w - w0) > 2) { w0 = w; drawStage(); } }).observe($('#stage0'));
-  if (M.auto) { const id = M.auto; M.auto = null; follow(id); } else drawMap();
+  if (M.auto) { const id = M.auto, o = M.autoOver, at = M.autoAt; M.auto = M.autoOver = M.autoAt = null; if (isDoc(id) && o) { M.mode = 'doc'; M.over = o; } follow(id, at); } else drawMap();
 }
 /* One sentence above the web about whatever the pointer is on. */
 function speak(k) {
   const el = $('#say'); if (!el) return; const { links } = WEB.state;
   if (typeof k === 'number') { const t = links[k]; el.innerHTML = t.l ? (t.via?.length ? `<b>${esc(pl(t.a))}</b> affects <b>${esc(pl(t.b))}</b>, by way of ${t.via.map((v) => esc(pl(v).toLowerCase())).join(' and ')}.` : esc(T.plain.links[t.l.type]).replace('{a}', () => `<b>${esc(pl(t.l.from))}</b>`).replace('{b}', () => `<b>${esc(pl(t.l.to))}</b>`)) : ''; }
+  else if (k && M.mode === 'doc') { const c = T.places[M.id][k]?.length || 0; el.innerHTML = `<b>${esc(pl(k))}</b> ${c ? `appears in ${count(c, 'place')} in this document. Click to ${M.hold === k && c > 1 ? 'see the next one' : 'jump there'}.` : 'refers to this document. Click to open it.'}`; }
   else if (k) { const c = links.filter((t) => t.a === k || t.b === k).length; el.innerHTML = `<b>${esc(pl(k))}</b> ${T.nodes[k].status === 'Fail' ? 'is not working yet. It ' : ''}has ${count(c, 'thread')} here. ${M.mode === 'item' && k === M.id ? '' : 'Click to put it in the center.'}`; }
   else if (M.mode === 'story') el.innerHTML = M.say; else el.textContent = M.say;
 }
 const byTeam = (ids) => MAP.order.map((d) => ({ d, ids: ids.filter((i) => T.nodes[i].domain === d) })).filter((g) => g.ids.length);
+const PAGE = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 90 116"><path d="M5 3h56l24 24v86H5z" fill="#fff" stroke="#5a74c9" stroke-width="3" stroke-linejoin="round"/><path d="M61 3v24h24" fill="#dfe6ff" stroke="#5a74c9" stroke-width="3" stroke-linejoin="round"/><path d="M18 42h50M18 56h54M18 70h46M18 84h52M18 98h30" stroke="#a9b7e6" stroke-width="4" stroke-linecap="round"/></svg>');
 function drawStage() {
   const s = $('#web'); if (!s) return; let groups, links, opt = { hub: 1 }, pic = 'unit', cap2 = 'One radar unit';
   const dense = M.dense && (M.mode === 'home' || M.mode === 'team'), webIds = MAP.order.flatMap((d) => T.plain.web[d]);
@@ -95,16 +103,16 @@ function drawStage() {
     M.say = dense ? `Every item and every thread, ${links.length} in all. Point near a dot to pick out its threads.` : M.mode === 'team' ? `Lit threads run to and from ${dname(M.id)}. Point at a thread to read it.` : (matchMedia('(hover:none)').matches ? 'Tap a name to put it in the center and see its threads.' : 'Point at a name to light up its threads. Click it to put it in the center.');
   } else if (M.mode === 'pair') {
     const p = MAP.pairs.find((x) => x.k === M.id), ls = pairLinks(p).slice(0, 14), ids = uniq(ls.flatMap((l) => [l.from, l.to])); groups = [p.a, p.b].map((d) => ({ d, ids: ids.filter((i) => T.nodes[i].domain === d) })); links = ls.map((l) => ({ a: l.from, b: l.to, l })); opt = { split: 1, min: 420 }; M.say = `${p.ls.length > ls.length ? `The ${ls.length} most telling of ${p.ls.length} threads` : count(ls.length, 'thread')} between these two teams. Point at one to read it.`;
-  } else if (M.mode === 'item') {
-    const n = T.nodes[M.id], L = [...T.in[M.id], ...T.out[M.id]].filter(threadType), rel = {}, per = {}, more = {}, ids = []; const rank = (l) => ['used in', 'cited in'].includes(l.type) ? 1 : 0;
-    for (const l of L.sort((a, b) => rank(a) - rank(b))) { const o = l.from === M.id ? l.to : l.from, d = T.nodes[o].domain; if (rel[o]) continue; rel[o] = l; if ((per[d] = (per[d] || 0) + 1) <= (L.length > 24 ? 3 : 5)) ids.push(o); else more[d] = (more[d] || 0) + 1; }
-    groups = byTeam(ids).map((g) => ({ ...g, more: more[g.d] })); const side = threadsAmong(ids).filter((t) => !t.via.length); links = [...side.map((t) => ({ ...t, faint: 1 })), ...ids.map((i) => ({ a: '*', b: i, l: rel[i] }))]; opt.lit = new Set(links.map((t, i) => t.a === '*' ? i : -1).filter((i) => i >= 0)); opt.sub = (i) => T.plain.short[rel[i].type][rel[i].to === i ? 0 : 1]; opt.min = 460; pic = pictureOf(M.id); cap2 = n.plain; M.say = `${n.plain} is in the center. Each name says how it connects. Click one to move there.`;
+  } else if (M.mode === 'item' || M.mode === 'doc') {
+    const n = T.nodes[M.id], L = [...T.in[M.id], ...T.out[M.id]].filter(threadType), rel = {}, per = {}, more = {}, ids = []; const paper = M.mode === 'doc', held = (o) => T.places[M.id]?.[o]?.length || 0, rank = (l) => paper ? (l.from === M.pin ? -1e4 : 0) - Math.min(9, held(l.from)) - (T.nodes[l.from].type === 'document' ? 0 : 10) + (l.to === M.id ? 0 : 1e3) : ['used in', 'cited in'].includes(l.type) ? 1 : 0;
+    for (const l of L.sort((a, b) => rank(a) - rank(b))) { const o = l.from === M.id ? l.to : l.from, d = T.nodes[o].domain; if (rel[o]) continue; rel[o] = l; if ((per[d] = (per[d] || 0) + 1) <= (L.length > 24 ? (paper ? 4 : 3) : paper ? 9 : 5)) ids.push(o); else more[d] = (more[d] || 0) + 1; }
+    groups = byTeam(ids).map((g) => ({ ...g, more: more[g.d] })); const side = threadsAmong(ids).filter((t) => !t.via.length); links = [...side.map((t) => ({ ...t, faint: 1 })), ...ids.map((i) => ({ a: '*', b: i, l: rel[i] }))]; opt.lit = new Set(links.map((t, i) => t.a === '*' ? i : -1).filter((i) => i >= 0)); opt.sub = (i) => T.plain.short[rel[i].type][rel[i].to === i ? 0 : 1]; opt.min = 460; pic = pictureOf(M.id); cap2 = n.plain; if (paper) { opt.sub = (i) => held(i) ? `in ${count(held(i), 'place')}` : 'refers to it'; pic = 'page'; cap2 = n.plain; } M.say = paper ? 'These are the items this document depends on. Click a name to jump to where it is written.' : `${n.plain} is in the center. Each name says how it connects. Click one to move there.`;
   } else if (M.mode === 'story') {
     const ch = storyOf(M.id); M.step = Math.min(M.step, ch.length - 1); const step = {}, tone = {}; ch.forEach((c, k) => { for (const i of c.ids || []) step[i] ??= k; if (k <= M.step) Object.assign(tone, c.tone || {}); }); const ids = Object.keys(step);
     groups = byTeam(ids); links = threadsAmong(ids); opt.hide = new Set(ids.filter((i) => step[i] > M.step)); const at = links.map((t) => Math.max(step[t.a], step[t.b]));
     links = links.map((t, i) => ({ ...t, bad: at[i] === M.step && (tone[t.a] === 'bad' || tone[t.b] === 'bad') })); opt.hot = new Set(at.map((k, i) => k === M.step ? i : -1).filter((i) => i >= 0)); opt.lit = new Set(at.map((k, i) => k <= M.step ? i : -1).filter((i) => i >= 0)); opt.tone = (i) => (tone[i] || '') + (step[i] === M.step ? ' new' : ''); opt.min = 440; pic = pictureOf(M.id); cap2 = ''; M.say = `<b>${esc(ch[M.step].t)}.</b> ${ch[M.step].x}`;
   } else { groups = byTeam(M.id.slice(0, 30)); links = threadsAmong(M.id.slice(0, 30)); opt.min = 420; cap2 = 'What the AI answer is based on'; M.say = 'These are the items behind the answer.'; }
-  const g = drawWeb(s, groups, links, opt), f = $('#hubf'), phone = WEB.state.phone; f.hidden = !opt.hub || phone; f.style.top = g.cy + 'px'; f.style.width = g.R * 1.72 + 'px'; $('#hub').src = `figures/parts/${pic}.png`; $('#hubt').textContent = cap2;
+  const g = drawWeb(s, groups, links, opt), f = $('#hubf'), phone = WEB.state.phone; f.hidden = !opt.hub || phone; f.style.top = g.cy + 'px'; f.style.width = g.R * 1.72 + 'px'; $('#hub').src = pic === 'page' ? PAGE : `figures/parts/${pic}.png`; $('#hub').classList.toggle('page', pic === 'page'); $('#hubt').textContent = cap2;
   const all = M.mode === 'story' ? storyOf(M.id) : null; $('#wctl').innerHTML = all ? `<button id="mprev" ${M.step ? '' : 'disabled'}>Previous</button>${M.step < all.length - 1 ? '<button class="main" id="mnext">Next</button>' : ''}` : phone ? '' : `<button id="dense" aria-pressed="${!!M.dense}">${M.dense && (M.mode === 'home' || M.mode === 'team') ? 'Show key threads only' : 'Show every thread'}</button>`; speak(null);
 }
 function pairLinks(p) {
@@ -112,23 +120,25 @@ function pairLinks(p) {
   return [...p.ls].sort((a, b) => r(a) - r(b)).map((l) => [l, r(l) + up(l.type) * 3 + up(l.to) * 9 + up(l.from) * 9]).sort((a, b) => a[1] - b[1]).map((x) => x[0]);
 }
 function drawMap() {
-  if (!$('#stage0')) return; $('#mapg').classList.toggle('home', M.mode === 'home'); drawStage();
-  const h = M.mode === 'home' ? homePanel() : M.mode === 'team' ? teamPanel() : M.mode === 'pair' ? pairPanel() : M.mode === 'item' ? itemPanel(T.nodes[M.id]) : M.mode === 'story' ? (() => { const a = storyOf(M.id); return storyPanel(a, a[M.step]); })() : `<h2>What the AI answer is based on</h2>${some(M.id.map((i) => li(it(i), `<span class="who2">${esc(dname(T.nodes[i].domain))}</span>`)), 12)}`;
+  if (!$('#stage0')) return; $('#mapg').classList.toggle('home', M.mode === 'home'); $('#mapg').classList.toggle('reading', M.mode === 'doc'); if (M.mode !== 'doc') M.doc = null; M.pin = M.hold = M.mode === 'doc' ? M.at : null; M.nth = 0; drawStage();
+  const h = M.mode === 'home' ? homePanel() : M.mode === 'team' ? teamPanel() : M.mode === 'pair' ? pairPanel() : M.mode === 'doc' ? docPanel(T.nodes[M.id]) : M.mode === 'item' ? itemPanel(T.nodes[M.id]) : M.mode === 'story' ? (() => { const a = storyOf(M.id); return storyPanel(a, a[M.step]); })() : `<h2>What the AI answer is based on</h2>${some(M.id.map((i) => li(it(i), `<span class="who2">${esc(dname(T.nodes[i].domain))}</span>`)), 12)}`;
   const P = $('#mp'), top = P.scrollTop, ai = LLM.sample || LLM.local ? `<div class="aibox"><label for="maq"><b>Ask a question in your own words</b></label><form id="mapask"><input id="maq" placeholder="${M.mode === 'home' ? 'What does this system do?' : 'Why does this matter?'}" value="${esc(M.q)}" autocomplete="off"><button class="main" ${ctl ? 'disabled' : ''}>Ask AI</button></form>${M.answer ? `<div class="msg a" style="margin-top:12px"><div class="who">Thread guide, AI</div>${md(M.answer)}</div>` : ''}</div>` : '';
-  P.innerHTML = (M.mode === 'home' ? '' : `<div class="row crumbs"><button id="mup">Back</button><button id="mhome">Start over</button></div>`) + h + ai; P.scrollTop = top;
+  P.innerHTML = (M.mode === 'home' ? '' : `<div class="row crumbs"><button id="mup">Back</button><button id="mhome">Start over</button>${M.mode === 'doc' ? `<b>${esc(docInfo(M.id).title)}</b>` : ''}</div>`) + (M.mode === 'doc' ? h.replace('<!--ai-->', () => ai ? `<details class="more" ${M.answer ? 'open' : ''}><summary>Ask AI about this document</summary>${ai}</details>` : '') : h + ai); if (M.mode === 'doc') readBeside(P); P.scrollTop = M.mode === 'doc' && !M.answer ? 0 : top; if (M.mode === 'doc' && !M.answer) { if (M.at) M.doc.jump(M.at); }
   const on = (q, f) => { const b = $(q, P); if (b) b.onclick = f; };
-  on('#mup', () => { const x = M.past.pop() || ['home', null, 0]; show(x[0], x[1], true); M.step = x[2]; drawMap(); }); on('#mhome', () => { M.past = []; show('home', null, true); });
+  on('#mup', () => { const x = M.past.pop() || { mode: 'home', id: null, step: 0, top: 0 }; M.answer = null; Object.assign(M, x); drawMap(); $('#mp').scrollTop = x.top; }); on('#mhome', () => { M.past = []; show('home', null, true); });
   $$('[data-step]', P).forEach((b) => b.onclick = () => { M.step = +b.dataset.step; M.answer = null; drawMap(); });
-  $$('[data-item]', P).forEach((b) => b.onclick = () => follow(b.dataset.item)); $$('[data-story]', P).forEach((b) => b.onclick = () => show('story', b.dataset.story)); $$('[data-t]', P).forEach((b) => b.onclick = () => show('team', b.dataset.t)); $$('[data-pr]', P).forEach((b) => { b.onclick = () => show('pair', b.dataset.pr); });
-  on('#mtrace', () => open(M.id)); on('#mread', () => { S.doc = M.id; go('library-' + slug(M.id)); }); const v = $('#mval', P); if (v) v.onchange = () => { const x = parseFloat(v.value); if (isFinite(x)) { M.value = x; drawMap(); } };
+  $$('[data-item]', P).forEach((b) => b.onclick = () => follow(b.dataset.item)); $$('[data-pass]', P).forEach((b) => b.onclick = () => follow(b.dataset.pass, b.dataset.at)); const od = $('#mdoc', P); if (od) od.onchange = () => od.value && follow(od.value); $$('[data-story]', P).forEach((b) => b.onclick = () => show('story', b.dataset.story)); $$('[data-t]', P).forEach((b) => b.onclick = () => show('team', b.dataset.t)); $$('[data-pr]', P).forEach((b) => { b.onclick = () => show('pair', b.dataset.pr); });
+  on('#mtrace', () => open(M.id)); const v = $('#mval', P); if (v) v.onchange = () => { const x = parseFloat(v.value); if (isFinite(x)) { M.value = x; drawMap(); } };
   const pick = $('#mpick', P); if (pick) pick.onchange = () => pick.value && show('story', pick.value);
   const f = $('#mapask', P); if (f) { $('#maq').oninput = (e) => M.q = e.target.value; f.onsubmit = (e) => { e.preventDefault(); askMap($('#maq').value.trim()); }; }
 }
 function homePanel() {
   return `<p>This is the engineering record of a network of road-going air traffic radars. Eleven teams share it. Whatever one team decides, others feel.</p>
   <h2>Watch a change ripple</h2><div class="tales">${T.plain.stories.map((s) => `<button class="tale" data-story="${s.id}"><b>${esc(s.title)}</b><span>${esc(s.hook)}</span></button>`).join('')}</div><h2 style="margin-top:20px">Or explore on your own</h2><p>Click any name in the web to put it in the center, or a team heading to light up everything that team touches.</p>
-  <label for="mpick">Or pick any design number and change it</label><select id="mpick"><option value="">Choose a number</option>${T.params.filter((p) => !/^(software|tracker)/.test(p.name)).sort((a, b) => a.plain.localeCompare(b.plain)).map((p) => `<option value="${p.id}">${esc(p.plain)}, now ${esc(withUnit(p.value, p.unit))}</option>`).join('')}</select>`;
+  <label for="mpick">Or pick any design number and change it</label><select id="mpick"><option value="">Choose a number</option>${T.params.filter((p) => !/^(software|tracker)/.test(p.name)).sort((a, b) => a.plain.localeCompare(b.plain)).map((p) => `<option value="${p.id}">${esc(p.plain)}, now ${esc(withUnit(p.value, p.unit))}</option>`).join('')}</select>
+  <label for="mdoc" style="display:block;margin-top:12px">Or open one of the ${T.documents.length} documents</label><select id="mdoc"><option value="">Choose a document</option>${docsByPhase().map(([p, ds]) => `<optgroup label="${esc(p)}">${ds.map((d) => `<option value="${d.id}">${esc(pl(d.id))}</option>`).join('')}</optgroup>`).join('')}</select>`;
 }
+const docsByPhase = () => { const g = {}; for (const d of T.documents) (g[d.phase] ||= []).push(d); return Object.entries(g); };
 const GROUP = { need: 'What users asked for', usecase: 'How people use it', requirement: 'Promises it owns', part: 'Pieces of the design', parameter: 'Numbers it chooses', measure: 'Results it calculates', code: 'Working software', cad: '3D parts', case: 'Planned checks', test: 'Automatic checks', hazard: 'Dangers it watches', risk: 'Project risks', baseline: 'Official snapshots', change: 'Change requests', problem: 'Problems logged', document: 'Reports and plans' };
 function teamPanel() {
   const d = M.id, I = MAP.items[d], by = {}; for (const n of I) (by[n.type] ||= []).push(n);
@@ -147,13 +157,42 @@ function storyPanel(all, c) {
 }
 const PROOF = { Pass: 'This has been checked, and it holds.', Fail: 'This has been checked, and it does <b>not</b> hold yet.', Planned: 'The check for this has not been done yet.', Partial: 'This is only partly proven.', 'No verification': 'Nobody has planned a check for this yet.' };
 function itemPanel(n) {
-  const L = [...T.in[n.id], ...T.out[n.id]].filter((l) => l.type !== 'listed in'), c = n.constraint && T.byName[n.constraint[0]];
+  const L = [...T.in[n.id], ...T.out[n.id]].filter((l) => l.type !== 'listed in' && !isDoc(l.to)), c = n.constraint && T.byName[n.constraint[0]];
   return `<p class="mute" style="margin:0">${TYPES[n.type]}, ${esc(dname(n.domain))}</p><h2 class="lead">${esc(n.plain)}</h2><p class="small mute">${esc(T.plain.types[n.type])}</p>${n.text ? `<p>${n.type === 'requirement' ? '<span class="mute">In the engineers’ words:</span> ' : ''}${inWords(n.text)}</p>` : ''}${n.value !== undefined ? `<p class="big2">${esc(withUnit(n.value, n.unit))}</p>` : ''}${c ? `<p>Right now: <b>${esc(withUnit(T.base[c.name], c.unit))}</b>. The limit is ${n.constraint[1] === '>=' ? 'at least' : 'at most'} ${esc(withUnit(n.constraint[2], c.unit))}.</p>` : ''}${n.type === 'requirement' ? `<div class="note ${n.status === 'Pass' ? 'ok' : ''}">${PROOF[n.status]}</div>` : ''}
-  <h3>How it connects</h3>${some(L.map((l) => li(says(l))), 6) || '<p class="mute">Nothing else is linked to it.</p>'}<div class="row" style="margin-top:14px">${n.type === 'document' ? '<button class="main" id="mread">Read it</button>' : ''}${n.type === 'parameter' ? `<button class="main" data-story="${n.id}">Change it and watch the ripple</button>` : ''}<button id="mtrace">Technical details, ${esc(label(n))}</button></div>`;
+  <h3>How it connects</h3>${some(L.map((l) => li(says(l))), 6) || '<p class="mute">Nothing else is linked to it.</p>'}<div class="row" style="margin-top:14px">${n.type === 'parameter' ? `<button class="main" data-story="${n.id}">Change it and watch the ripple</button>` : ''}<button id="mtrace">Technical details, ${esc(label(n))}</button></div>${passages(n.id)}`;
+}
+/* The documents that name an item, each with the words around it. */
+function passages(id, n = 4) {
+  const w = writtenIn(id); return w.length ? `<h3>Where it is written, ${count(w.length, 'document')}</h3><p class="small mute">Choose one to open the document at that passage.</p>${some(w.map((x) => `<button class="tale slim pass" data-pass="${x.d}" data-at="${esc(id)}"><b>${esc(pl(x.d))}</b><span>${x.html}</span></button>`), n)}` : '';
+}
+const fileButtons = (d) => `<button data-u="word/${d}.docx">Word</button><button data-u="pdf/${d}.pdf">PDF</button><span class="small mute dnote" role="status"></span>`;
+const stale = (id) => { const s = T.in[id].filter((l) => l.suspect); return s.length ? `<div class="note"><b>Out of date.</b> It was written before ${s.map((l) => `${it(l.from)} was revised`).join(' and ')}.</div>` : ''; };
+function docPanel(n) {
+  const d = docInfo(n.id);
+  return `<p class="mute" style="margin:0">Document, ${esc(dname(n.domain))}. Revision ${esc(d.rev)}, ${esc(d.date)}, ${esc(d.id)}</p><h2 class="lead">${esc(d.title)}</h2><div class="row">${fileButtons(n.id)}<button id="mtrace">All its links</button><button id="mweb">Show its web</button></div>${stale(n.id)}<!--ai--><div id="overb"></div><p class="small mute hint">Underlined numbers and names come from the design model. Choose one to see where it comes from.</p><div class="doc" id="mdocb"></div>`;
+}
+/* Buttons on the card that opens from a number or name in a document. */
+const cardButtons = (id) => `<button class="main" data-c="center">See its threads</button>${T.nodes[id].type === 'parameter' ? '<button data-c="try">Change it</button>' : ''}`;
+function overBanner(box, r, o, again) {
+  if (!o) { box.replaceChildren(); return; } let k = -1;
+  box.innerHTML = `<div class="note over"><b>${esc(o.text)}</b> ${r.moved ? `${o.past ? 'moved' : 'would move'} ${count(r.moved, 'number')} in this document. Old numbers are struck out.` : `${o.past ? 'moved' : 'would move'} no number printed here. The document still relies on results it touches, so its author has to check it.`}${!o.past && T.in[M.mode === 'doc' ? M.id : S.doc].some((l) => /^TC-NET/.test(l.from)) ? ' Simulation results are not recalculated here.' : ''}<div class="row">${r.moved ? '<button data-n>Go to the first one</button>' : ''}<button data-off>Show it as it is today</button></div></div>`;
+  const nx = $('[data-n]', box); if (nx) nx.onclick = () => { r.jumpMoved(++k % r.moved); nx.textContent = 'Next one'; }; $('[data-off]', box).onclick = again;
+}
+function readBeside(P) {
+  const draw = () => {
+    M.doc = mountDoc($('#mdocb'), M.id, { over: M.over, scroller: P, open: (id) => follow(id), card: cardButtons, act: (b, id) => b.dataset.c === 'try' ? show('story', id) : show(['change', 'problem'].includes(T.nodes[id].type) ? 'story' : 'item', id),
+      hover: (id) => { if (!id) { lightWeb($('#web'), M.pin); return; } if (WEB.state.pos[id]) lightWeb($('#web'), id); },
+      pick: (id) => { if (id === M.pin) return; M.pin = M.hold = id; M.nth = 0; drawStage(); if (id) { lightWeb($('#web'), id); speak(id); } } });
+    overBanner($('#overb'), M.doc, M.over, () => { M.over = null; draw(); });
+  };
+  draw(); bindFiles(P); P.style.setProperty('--bar', $('#top').offsetHeight + 'px'); $('#mweb').onclick = () => $('.msec').scrollIntoView({ behavior: 'smooth' });
+}
+function bindFiles(D) {
+  $$('[data-u]', D).forEach((b) => b.onclick = async () => { const [dir, name] = b.dataset.u.split('/'), n = $('.dnote', D); n.textContent = 'Preparing the file.'; try { let blob; if (dir === 'cad' && !name.endsWith('.glb')) blob = await (await fetch(b.dataset.u)).blob(); else { blob = new Blob([await unpack(dir, name)], { type: dir === 'cad' ? 'model/gltf-binary' : dir === 'pdf' ? 'application/pdf' : 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' }); } save(name, blob, n); } catch { n.textContent = 'The file could not be read.'; } });
 }
 const citedIn = (s) => uniq(s.match(IDS) || []).filter((i) => T.nodes[i]);
 async function askMap(q) {
-  if (!q || ctl) return; const see = { home: 'the opening map of all teams', team: `the team ${M.mode === 'team' ? dname(M.id) : ''}`, pair: `the connection between two teams, ${M.id}`, story: `the story of ${M.id}, chapter "${M.mode === 'story' ? storyOf(M.id)[M.step].t : ''}"`, item: `the item ${M.id}`, cited: 'items from the last answer' }[M.mode];
+  if (!q || ctl) return; const see = { home: 'the opening map of all teams', team: `the team ${M.mode === 'team' ? dname(M.id) : ''}`, pair: `the connection between two teams, ${M.id}`, story: `the story of ${M.id}, chapter "${M.mode === 'story' ? storyOf(M.id)[M.step].t : ''}"`, item: `the item ${M.id}`, doc: `the document ${M.id}`, cited: 'items from the last answer' }[M.mode];
   ctl = new AbortController(); M.answer = 'Thinking.'; drawMap(); const at = M.mode + M.id;
   try { const a = await askAgent('thread', [{ role: 'user', content: `The reader may not be an engineer. Answer in plain English, name things in words and put the id in brackets after the name. They are looking at ${see}. Question: ${q}` }], { signal: ctl.signal, onStep: () => {}, onText: (t) => { if (at === M.mode + M.id) { M.answer = t; drawMap(); } } }); if (at === M.mode + M.id) { M.answer = a; M.q = ''; } }
   catch (e) { M.answer = e?.code === 'not_granted' ? 'Claude was not allowed for this page.' : 'The answer did not arrive. Try again.'; }
@@ -207,10 +246,10 @@ function trace() {
   <div id="graph"><svg aria-hidden="true"></svg>${col(groups(T.in[n.id], 'from'), 'from')}<article id="focus"><span class="mute small">${TYPES[n.type]}</span> <span class="small">${esc(label(n))}</span><h1>${esc(n.plain)}</h1><p class="small mute">${esc(T.plain.types[n.type])}</p>${n.text ? `<p>${linkIds(esc(n.text))}</p>` : ''}<dl>${facts.map((f) => `<dt>${f[0]}</dt><dd>${f[1]}</dd>`).join('')}</dl>
   <div class="row">${n.type === 'document' ? `<button class="main" id="read">Read document</button>` : ''}${n.type === 'parameter' ? '<button class="main" id="try">Try another value</button>' : ''}${n.type === 'change' ? '<button class="main" id="tryecr">Show its impact</button>' : ''}${src ? `<button id="src">Open source${n.line ? ', line ' + n.line : ''}</button>` : ''}${n.type === 'cad' ? '<button class="main" id="cadb">Open 3D model</button>' : ''}<button id="onmap">Explain it simply</button><button id="askb">Ask AI about this</button></div></article>${col(groups(T.out[n.id], 'to'), 'to')}</div>
   <div class="grid half sec"><section>${res.length ? `<h2>Verification results</h2>${table(['Case', 'Requirement', 'Result', 'State', 'Source'], res.map((r) => [ref(r.tc), ref(r.req), esc(r.text), st(r.state), esc(r.source)]))}` : `<h2>Verification results</h2><p class="mute">No result is recorded against this item.</p>`}</section>
-  <section><h2>If this item changes</h2>${Object.entries(reach(n.id)).map(([k, v]) => `<h3 style="margin-top:12px">${esc(k)}, ${v.length}</h3>${chips(v)}`).join('') || '<p class="mute">Nothing else depends on it.</p>'}</section></div>`;
+  <section><h2>If this item changes</h2>${Object.entries(reach(n.id)).map(([k, v]) => `<h3 style="margin-top:12px">${esc(k)}, ${v.length}</h3>${chips(v)}`).join('') || '<p class="mute">Nothing else depends on it.</p>'}</section></div><section class="sec written">${passages(n.id, 6)}</section>`;
   $$('.more').forEach((b) => b.onclick = () => { $$('[hidden]', b.parentNode).forEach((x) => x.hidden = false); b.remove(); wires(); });
   const on = (s, f) => { const b = $(s); if (b) b.onclick = f; };
-  on('#read', () => { S.doc = n.id; go('library-' + slug(n.id)); }); on('#src', () => { S.doc = n.file; S.line = n.line || 0; go('library-' + slug(n.file)); }); on('#try', () => { S.what = { [n.name]: n.value }; S.limits = {}; S.ecr = ''; go('impact'); });
+  on('#read', () => { M.auto = n.id; go('map'); }); $$('[data-pass]').forEach((b) => b.onclick = () => { M.auto = b.dataset.pass; M.autoAt = b.dataset.at; go('map'); }); on('#src', () => { S.doc = n.file; S.line = n.line || 0; go('library-' + slug(n.file)); }); on('#try', () => { S.what = { [n.name]: n.value }; S.limits = {}; S.ecr = ''; go('impact'); });
   on('#tryecr', () => { loadEcr(n.id); go('impact'); }); on('#cadb', () => { S.doc = 'cad'; go('library-cad'); }); on('#onmap', () => { M.auto = n.id; go('map'); }); on('#askb', () => { go('ask'); setTimeout(() => { const b = $('#askq'); if (b) { b.value = `Explain ${label(n)} and why it matters.`; b.focus(); } }, 60); });
   wires(); watch.disconnect(); watch.observe($('#graph'));
 }
@@ -249,8 +288,9 @@ function effect() {
   box.innerHTML = `<div class="verdict ${bad.length ? 'bad' : ''}"><div class="big">${bad.length ? `${bad.length} requirement${bad.length > 1 ? 's' : ''} would fail` : good.length ? `${good.length} failed requirement${good.length > 1 ? 's' : ''} would pass, and none would fail` : 'No verdict changes'}</div>${[...bad, ...good].map((f) => `<p>${line(f)}</p>`).join('')}${Object.keys(S.limits).length ? `<p>This request also changes the limit in ${Object.entries(S.limits).map(([k, x]) => `${ref(k)} to ${esc(withUnit(x, T.byName[T.nodes[k].constraint[0]].unit))}`).join(', ')}.</p>` : ''}</div>
   <h2>Requirements touched</h2>${table(['Requirement', '#Now', '#New', '#Margin now', '#New margin', 'Verdict'], margin.map((m) => [ref(m.i) + ' ' + esc(T.nodes[m.i].title), esc(withUnit(T.base[m.n], T.byName[m.n].unit)), esc(withUnit(m.v, T.byName[m.n].unit)), m.a.toFixed(1) + ' %', m.b.toFixed(1) + ' %', st(m.b >= -1e-9 ? 'Pass' : 'Fail')]))}
   <h2 class="sec">Values that move</h2>${table(['Measure', '#Now', '#New', '#Change'], w.measures.map((m) => [ref(m.id) + ' ' + esc(m.title), esc(withUnit(m.from, m.unit)), esc(withUnit(m.to, m.unit)), (m.from ? ((m.to / m.from - 1) * 100).toFixed(1) + ' %' : '')]))}
-  <h2 class="sec">Work this creates</h2>${[['Verification cases to repeat', w.cases], ['Documents to rebuild', w.documents], ['CAD and parts to rebuild', w.cad], ['Hazards and risks to review', w.hazards]].filter((x) => x[1].length).map(([k, v]) => `<h3 style="margin-top:14px">${k}, ${v.length}</h3>${chips(v)}`).join('')}
+  <h2 class="sec">Work this creates</h2>${[['Verification cases to repeat', w.cases], ['Documents to rebuild', w.documents], ['CAD and parts to rebuild', w.cad], ['Hazards and risks to review', w.hazards]].filter((x) => x[1].length).map(([k, v]) => `<h3 style="margin-top:14px">${k}, ${v.length}</h3>${/^Doc/.test(k) ? `<p class="small mute">Choose one to read it with the new numbers marked.</p><div class="chips">${v.map((i) => `<button data-od="${i}">${esc(pl(i))}</button>`).join('')}</div>` : chips(v)}`).join('')}
   ${w.cases.some((c) => /NET/.test(c)) ? '<p class="small mute" style="margin-top:14px">Tracking accuracy comes from simulation and is not recomputed here. The network cases must be run again.</p>' : ''}`;
+  $$('[data-od]', box).forEach((b) => b.onclick = () => { M.auto = b.dataset.od; M.autoOver = overlay(S.title || 'This change', {}, { ...S.what }); go('map'); });
 }
 
 /* ---------- requirements ---------- */
@@ -263,7 +303,7 @@ function requirements() {
 }
 
 /* ---------- library ---------- */
-async function save(name, blob, note) { try { await downloads.save({ filename: name, data: blob }); note.textContent = 'Saved.'; } catch (e) { note.textContent = e?.code === 'cancelled' || e?.code === 'declined' ? '' : 'The download did not go through.'; } }
+async function save(name, blob, note) { if (!downloads) { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; a.click(); note.textContent = ''; return; } try { await downloads.save({ filename: name, data: blob }); note.textContent = 'Saved.'; } catch (e) { note.textContent = e?.code === 'cancelled' || e?.code === 'declined' ? '' : 'The download did not go through.'; } }
 function library() {
   const ph = {}; for (const d of T.documents) (ph[d.phase] ||= []).push(d);
   const order = ['Management', 'Concept', 'Requirements', 'Architecture', 'Analysis', 'Hardware design', 'Software', 'Specialty engineering', 'Verification', 'VV&A'];
@@ -271,15 +311,12 @@ function library() {
   main.innerHTML = `<div class="grid lib"><div class="side"><h3 style="margin-top:0">3D and drawings</h3>${btn('cad', 'Radar unit, 3D model')}${btn('drawing', 'General arrangement drawing')}${order.map((p) => `<h3>${esc(p)}</h3>${ph[p].map((d) => btn(d.id, d.title)).join('')}`).join('')}<h3>SysML v2 model</h3>${fs.filter((f) => f.startsWith('model')).map((f) => btn(f, f.slice(6))).join('')}<h3>Software and tests</h3>${fs.filter((f) => !f.startsWith('model')).map((f) => btn(f, f.replace('software/', ''))).join('')}</div><article class="doc" id="doc"></article></div>`;
   $$('[data-doc]').forEach((b) => b.onclick = () => { S.doc = b.dataset.doc; S.line = 0; go('library-' + slug(S.doc)); });
   $('.side .on')?.scrollIntoView({ block: 'nearest' });
-  const D = $('#doc'), note = '<span id="dnote" class="small mute" role="status"></span>', get = (l) => downloads ? l.map(([t, u]) => `<button data-u="${esc(u)}">${t}</button>`).join('') : '';
+  const D = $('#doc'), note = '<span class="small mute dnote" role="status"></span>', get = (l) => l.map(([t, u]) => `<button data-u="${esc(u)}">${t}</button>`).join('');
   if (T.docs[S.doc]) {
     const d = T.documents.find((x) => x.id === S.doc), sus = T.in[S.doc].filter((l) => l.suspect);
-    D.innerHTML = `<p class="mute small" style="margin:0">${d.id}, revision ${d.rev}, ${d.date}</p><h1>${esc(d.title)}</h1><div class="row" style="margin:14px 0"><button id="dtrace">Show its links</button>${get([['Word', `word/${d.id}.docx`], ['PDF', `pdf/${d.id}.pdf`]])}${note}</div>${sus.length ? `<div class="verdict bad"><b>Out of date.</b><p>Written against ${sus.map((l) => `${ref(l.from)} revision ${esc(l.written)}, now ${esc(T.nodes[l.from].rev)}`).join(', and ')}.</p></div>` : ''}<div id="body"></div><h2>Revision history</h2>${table(['Revision', 'Date', 'Change'], d.hist.map((h) => h.map(esc)))}`;
-    const B = $('#body'); B.innerHTML = T.docs[S.doc];                                    // built by our own pipeline from the repository
-    $$('table', B).forEach((t) => { const w = document.createElement('div'); w.className = 'scroll'; t.replaceWith(w); w.append(t); });
-    $$('img', B).forEach((i) => { const p = document.createElement('p'); p.className = 'cap'; p.textContent = i.alt; i.after(p); });
-    const walk = document.createTreeWalker(B, NodeFilter.SHOW_TEXT), ns = []; while (walk.nextNode()) if (walk.currentNode.data.match(IDS)) ns.push(walk.currentNode);
-    for (const x of ns) { const s = document.createElement('span'); s.innerHTML = linkIds(esc(x.data)); x.replaceWith(s); }
+    D.innerHTML = `<p class="mute small" style="margin:0">${d.id}, revision ${d.rev}, ${d.date}</p><h1>${esc(d.title)}</h1><div class="row" style="margin:14px 0"><button class="main" id="dmap">Read it beside the web</button><button id="dtrace">Show its links</button>${fileButtons(d.id)}</div>${sus.length ? `<div class="verdict bad"><b>Out of date.</b><p>Written against ${sus.map((l) => `${ref(l.from)} revision ${esc(l.written)}, now ${esc(T.nodes[l.from].rev)}`).join(', and ')}.</p></div>` : ''}<div id="body"></div><h2>Revision history</h2>${table(['Revision', 'Date', 'Change'], d.hist.map((h) => h.map(esc)))}`;
+    mountDoc($('#body'), S.doc, { open: (id) => { S.doc = id; go('library-' + slug(id)); }, card: cardButtons, act: (b, id) => { if (b.dataset.c === 'try') { S.what = { [T.nodes[id].name]: T.nodes[id].value }; S.limits = {}; S.ecr = ''; go('impact'); } else { M.auto = id; go('map'); } } });
+    $('#dmap').onclick = () => { M.auto = S.doc; go('map'); };
     $('#dtrace').onclick = () => open(S.doc);
   } else if (S.doc === 'cad') {
     D.innerHTML = `<h1>Radar surveillance unit</h1><p class="mute">Built from the model parameters by cad/build_cad.py. Drag to turn. Choose a part to trace it.</p><div id="cad"><p id="cadp">Loading 3D model.</p></div><div class="row" style="margin:12px 0">${get([['STEP', 'cad/CAIRN_RSU_assembly.step'], ['GLB', 'cad/CAIRN_RSU_assembly.glb'], ['Parts list', 'cad/CAIRN_EBOM.csv']])}${note}</div>${table(['Part', 'Description', 'Details'], T.list.filter((n) => n.type === 'cad').map((n) => [ref(n.id), esc(n.title), esc(n.text)]))}`; cad();
@@ -288,7 +325,7 @@ function library() {
     const L = T.files[S.doc].split('\n'); D.style.maxWidth = '1100px';
     D.innerHTML = `<h1 style="font-size:26px">${esc(S.doc)}</h1><p class="mute">${L.length} lines</p><pre class="code">${L.map((x, i) => `<span class="${i + 1 === S.line ? 'hl' : ''}" ${i + 1 === S.line ? 'id="hl"' : ''}><span class="ln">${i + 1}</span>${linkIds(esc(x)) || ' '}</span>`).join('\n')}</pre>`; $('#hl')?.scrollIntoView({ block: 'center' });
   }
-  $$('[data-u]', D).forEach((b) => b.onclick = async () => { const [dir, name] = b.dataset.u.split('/'), n = $('#dnote'); n.textContent = 'Preparing the file.'; try { let blob; if (dir === 'cad' && !name.endsWith('.glb')) blob = await (await fetch(b.dataset.u)).blob(); else { blob = new Blob([await unpack(dir, name)], { type: dir === 'cad' ? 'model/gltf-binary' : dir === 'pdf' ? 'application/pdf' : 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' }); } save(name, blob, n); } catch { n.textContent = 'The file could not be read.'; } });
+  bindFiles(D);
 }
 const script = (u) => new Promise((ok, no) => { const s = document.createElement('script'); s.src = u; s.onload = ok; s.onerror = no; document.head.append(s); });
 const packs = {}, unpack = async (dir, name) => { packs[dir] ??= await (await fetch(`data/${dir}.json`)).json(); return Uint8Array.from(atob(packs[dir][name]), (c) => c.charCodeAt(0)); };
@@ -373,7 +410,7 @@ $('#find').onsubmit = (e) => { e.preventDefault(); const f = $('[data-hit]', hit
 addEventListener('hashchange', route);
 const hot = window.claude?.hot; const snap = () => hot?.snapshot?.(() => ({ what: S.what, limits: S.limits, ecr: S.ecr, title: S.title, why: S.why, agent: S.agent, log: S.log.filter((m) => m.content), filter: S.filter, base: S.base })); document.addEventListener('input', snap); document.addEventListener('click', snap);
 const boot = (d) => { Object.assign(S, d || {});
-  let k = 0; loadThread(() => $('#load').textContent = `${++k} of 4 files`).then(() => { for (const i of [...Object.keys(T.nodes), ...Object.keys(T.files), 'cad', 'drawing']) bySlug[slug(i)] = i; route(); LLM.ready.then(() => { if (/^#ask/.test(location.hash)) route(); else if ($('#mp')) drawMap(); }); }).catch((e) => { main.innerHTML = `<p class="wait">The thread could not load. ${esc(e.message)}. Reload the page to try again.</p>`; });
+  let k = 0; loadThread(() => $('#load').textContent = `${++k} of 5 files`).then(() => { for (const i of [...Object.keys(T.nodes), ...Object.keys(T.files), 'cad', 'drawing']) bySlug[slug(i)] = i; route(); LLM.ready.then(() => { if (/^#ask/.test(location.hash)) route(); else if ($('#mp')) drawMap(); }); }).catch((e) => { main.innerHTML = `<p class="wait">The thread could not load. ${esc(e.message)}. Reload the page to try again.</p>`; });
   (async () => { try { downloads = window.claude ? await window.claude.use('downloads') : null; } catch { downloads = null; } if (downloads && /^#(library|impact)/.test(location.hash)) route(); })(); };
 hot?.ready ? hot.ready(boot) : boot(hot?.data);
 window.__S = S; window.__open = open;

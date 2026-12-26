@@ -121,60 +121,68 @@ def formula(e):
 FIGN = 0
 
 
+# Private-use characters carry "this text is item X" through Markdown into the web page. They are stripped for Word and PDF.
+mark = lambda i, text, kind="ref": f"\ue000{kind}:{i}\ue001{text}\ue002"
+unmark = lambda t: re.sub("\ue000[^\ue001]*\ue001|\ue002", "", t)
+ident = lambda n: (P.get(n) or M[n])["id"]
+live = lambda n: mark(ident(n), val(n), "v")
+
+
 def token(m0):
     global FIGN
     k, _, a = m0.group(1).partition(":")
     use = lambda xs, weak=False: (lists if weak else uses)[current].update(xs)
     if k == "p":
         if a not in V: sys.exit(f"{current}: unknown value {a}")
-        use([(P.get(a) or M[a])["id"]]); return val(a)
+        use([(P.get(a) or M[a])["id"]]); return live(a)
     if k == "reqs":
         r = pick(a, REQ); use(r)
-        return tbl(["ID", "Requirement", "Verified by"], [[f"{x} ({REQ[x]['rev']})", REQ[x]["text"] + (f" *Now {val(REQ[x]['constraint'][0])}.*" if REQ[x]["constraint"] and REQ[x]["constraint"][0] in M else ""), MN[REQ[x]["method"]]] for x in r])
+        return tbl(["ID", "Requirement", "Verified by"], [[f"{x} ({REQ[x]['rev']})", REQ[x]["text"] + (f" *Now {live(REQ[x]['constraint'][0])}.*" if REQ[x]["constraint"] and REQ[x]["constraint"][0] in M else ""), MN[REQ[x]["method"]]] for x in r])
     if k == "needs":
         use(NEED); return tbl(["ID", "Stakeholder", "Need"], [[n, re.sub(r"(?<!^)([A-Z])", r" \1", d["stakeholder"]).capitalize(), d["text"]] for n, d in NEED.items()])
     if k == "params":
         r = pick(a, {**P, **M}); use([(P.get(x) or M[x])["id"] for x in r], a == "all")
         if a == "all": r = list(P)
-        return tbl(["ID", "Parameter", "Value", "Meaning"], [[(P.get(x) or M[x])["id"], x, val(x), (P.get(x) or M[x])["doc"]] for x in r])
+        return tbl(["ID", "Parameter", "Value", "Meaning"], [[(P.get(x) or M[x])["id"], x, live(x), (P.get(x) or M[x])["doc"]] for x in r])
     if k in ("measures", "measuretable"):
         r = pick(a, {**M, **P} if a != "all" else M); use([(M.get(x) or P[x])["id"] for x in r], a == "all")
-        return tbl(["ID", "Measure", "Value", "Meaning"], [[(M.get(x) or P[x])["id"], x, val(x), (M.get(x) or P[x])["doc"]] for x in r])
+        return tbl(["ID", "Measure", "Value", "Meaning"], [[(M.get(x) or P[x])["id"], x, live(x), (M.get(x) or P[x])["doc"]] for x in r])
     if k == "formulas":
         r = pick(a, M); use([M[x]["id"] for x in r])
-        return "\n" + "\n".join(f"```\n{x} = {formula(M[x]['expr'])}\n```\n" for x in r)
+        return "\n" + "\n".join(f"```\n{mark(ident(x), x)} = {re.sub(r'[A-Za-z]\w*', lambda w: mark(ident(w[0]), w[0]) if w[0] in P or w[0] in M else w[0], formula(M[x]['expr']))}\n```\n" for x in r)
     if k == "fig":
         n, cap = a.split("|"); FIGN += 1
         return f"\n![Figure {FIGN}. {cap}](figures/{n}.png)\n"
     if k == "usecases":
         use(UC); return tbl(["ID", "Use case", "Subject", "Goal"], [[i, u["text"], u["subject"], u["objective"]] for i, u in UC.items()])
     if k == "parts":
-        rows = [[x["path"], x["doc"]] for p, x in PART.items() if p == a or p.startswith(a + ".")]; use([r[0] for r in rows]); return tbl(["Element", "Description"], rows)
+        rows = [[mark(x["path"], x["path"]), x["doc"]] for p, x in PART.items() if p == a or p.startswith(a + ".")]; use([unmark(r[0]) for r in rows]); return tbl(["Element", "Description"], rows)
     if k == "connections":
         d = model["partdefs"][a]; pt = {p: t for c in model["partdefs"].values() for p, _, t in c["ports"]}
         use([f"network.rsu.{x.split('.')[0]}" for c in d["connections"] for x in c[1:]])
-        return tbl(["Connection", "From", "To", "Port type"], [[c[0], c[1], c[2], pt.get(c[1].split(".")[1], "")] for c in d["connections"]])
+        return tbl(["Connection", "From", "To", "Port type"], [[c[0], *[mark(f"network.rsu.{e.split('.')[0]}", e) for e in c[1:3]], pt.get(c[1].split(".")[1], "")] for c in d["connections"]])
     if k == "modules":
         rows = []
         for f in a.split(","):
             s = (ROOT / "software/cairn" / f).read_text(); tr = re.findall(r"S\w+-\w+-\d+", re.search(r"@trace (.*)", s)[1]); use(["code:" + f])
-            rows.append([f, s.split('"""')[1].split("\n")[0], len(s.splitlines()), ", ".join(tr)])
+            rows.append([mark('code:' + f, f), s.split('"""')[1].split("\n")[0], len(s.splitlines()), ", ".join(tr)])
         return tbl(["Module", "Purpose", "Lines", "Requirements"], rows)
     if k == "ev":
-        n, f = a.split("."); use(["TC-NET-02" if "man" in n else "TC-NET-03" if "loss" in n else "TC-NET-01"]); x = SCN[n][f]
-        return str(x) if isinstance(x, int) else f"{x:.1f}"
+        n, f = a.split("."); c = "TC-NET-02" if "man" in n else "TC-NET-03" if "loss" in n else "TC-NET-01"; use([c]); x = SCN[n][f]
+        return mark(c, str(x) if isinstance(x, int) else f"{x:.1f}")
     if k == "ev120": n, f = a.split("."); return f"{SCN[n][f] * 1.2:.1f}"
     if k == "ice":
         use(["TC-ANA-07"])
-        return f"{ICE[a[:-1]]:.0%}" if a.endswith("%") else num(ICE[a])
+        return mark("TC-ANA-07", f"{ICE[a[:-1]]:.0%}" if a.endswith("%") else num(ICE[a]))
     if k == "scenarios":
         use(["TC-NET-01", "TC-NET-02", "TC-NET-03", "TC-NET-04"])
         L = {"steady": "Four units, steady", "manoeuvre": "Four units, hard turns", "unit_loss": "One unit lost at 300 s", "three_units": "Three units", "two_units": "Two units", "twelve_units": "Twelve units, wider area", "manoeuvre_v1_2_two_models": "Hard turns, version 1.2 filter", "steady_v1_0_no_registration": "Four units, registration off (version 1.0 behaviour)", "ecr005_15rpm_manoeuvre": "Hard turns at 15 rpm, version 1.2 filter (ECR-005)"}
-        return tbl(["Scenario", "Position RMS, m", "Worst run, m", "Speed RMS, m/s", "Continuity", "Number changes"], [[t, f'{SCN[n]["rms_m"]:.1f}', f'{SCN[n]["rms_worst_run_m"]:.1f}', f'{SCN[n]["speed_rms_ms"]:.1f}', f'{SCN[n]["continuity"]:.2%}', SCN[n]["id_changes"]] for n, t in L.items()])
+        at = lambda n: "TC-NET-02" if "man" in n else "TC-NET-03" if n == "unit_loss" else "TC-NET-04" if "units" in n else "TC-NET-01"
+        return tbl(["Scenario", "Position RMS, m", "Worst run, m", "Speed RMS, m/s", "Continuity", "Number changes"], [[mark(at(n), t), f'{SCN[n]["rms_m"]:.1f}', f'{SCN[n]["rms_worst_run_m"]:.1f}', f'{SCN[n]["speed_rms_ms"]:.1f}', f'{SCN[n]["continuity"]:.2%}', SCN[n]["id_changes"]] for n, t in L.items()])
     if k == "simval":
         use(["TC-INS-02", "TC-NET-01", "code:netsim.py"])
         f = lambda x: x if isinstance(x, str) else num(x)
-        return tbl(["ID", "Check", "Reference", "Result", "Expected", "Tolerance", "Outcome"], [[s["id"], s["what"], s["reference"], f"{f(s['simulator'])} {s['unit'] if s['unit'] not in ('1',) else ''}", f(s["expected"]), f(s["tolerance"]) if s["tolerance"] != "" else "", "Pass" if s["pass"] else "Fail"] for s in SIM])
+        return tbl(["ID", "Check", "Reference", "Result", "Expected", "Tolerance", "Outcome"], [[mark("code:netsim.py", s["id"]), mark("TC-NET-01", s["what"]) if s["id"] == "SV-06" else s["what"], s["reference"], mark("TC-INS-02", f"{f(s['simulator'])} {s['unit'] if s['unit'] not in ('1',) else ''}"), f(s["expected"]), f(s["tolerance"]) if s["tolerance"] != "" else "", "Pass" if s["pass"] else "Fail"] for s in SIM])
     if k == "hw":
         rows = []
         for r in HWR:
@@ -186,7 +194,7 @@ def token(m0):
         use(TC); return tbl(["Case", "Level", "Description", "Requirements"], [[i, t["kind"].capitalize(), t["text"].rstrip("."), ", ".join(VER[i])] for i, t in TC.items()])
     if k == "tests":
         if a == "all":
-            use(["TC-SFT-0%d" % i for i in range(1, 6)]); return tbl(["Test", "File", "Verifies"], [[t["name"], t["file"], ", ".join(t["reqs"])] for t in SWT["tests"]])
+            use(["TC-SFT-0%d" % i for i in range(1, 6)]); return tbl(["Test", "File", "Verifies"], [[t["name"], mark(next((f"TC-SFT-0{i}" for i in range(1, 6) if set(t["reqs"]) & set(VER[f"TC-SFT-0{i}"])), "TC-SFT-01"), t["file"]), ", ".join(t["reqs"])] for t in SWT["tests"]])
         rows = []
         for i in range(1, 6):
             c = f"TC-SFT-0{i}"; use([c]); ts = [t for t in SWT["tests"] if set(t["reqs"]) & set(VER[c])]
@@ -202,7 +210,7 @@ def token(m0):
         return "\n```\n" + b.hex(" ").upper() + f"\n```\n\nLength {len(b)} octets."
     if k == "domains":
         return tbl(["Domain", "Owns"], [["Operations", "Needs, use cases and the concept of operations"], ["Systems engineering", "System requirements, architecture and engineering plans"], ["Radar and RF", "Antennas, transmitter, receiver, secondary radar and time"], ["Mechanical", "Trailer, mast, pedestal, drive, shelter, mass and CAD"], ["Power and thermal", "Generator, battery, electrical loads and cooling"], ["Reliability and support", "Failure rates, availability, maintenance and spares"], ["Safety and security", "Hazards, exposure limits and cybersecurity"], ["Test and evaluation", "Verification cases, procedures, automated tests and reports"], ["Analysis and simulation", "The network simulator, its accreditation and system studies"], ["Software and networks", "Software requirements, designs, code, interfaces and data links"], ["Program and change", "Baselines, change requests, problems and risks"]])
-    if k == "verdict": use([a]); return VD[a]
+    if k == "verdict": use([a]); return mark(a, VD[a])
     if k == "statussummary":
         L = [("System", "SYS"), ("Hardware", "HW"), ("Software", "SW")]; st = ["Pass", "Partial", "Fail", "Planned", "No verification"]
         return tbl(["Level", "Total"] + st, [[n, sum(r.startswith(p) for r in REQ)] + [sum(VD[r] == s for r in REQ if r.startswith(p)) for s in st] for n, p in L])
@@ -212,13 +220,13 @@ def token(m0):
         r = [x for x in REQ if x.startswith(a)]; use(r, True)
         return tbl(["ID", "Comes from", "Satisfied by", "Verified by", "Status"], [[f"{x} ({REQ[x]['rev']})", ", ".join(parents[x]), ", ".join(s.replace("network.", "") for s in sat[x]), ", ".join(t for t in TC if x in VER[t]) or "None", VD[x]] for x in r])
     if k == "baselines":
-        use([b["id"] for b in CHG["baselines"]]); return tbl(["ID", "Name", "Set at", "Date", "Includes"], [[b["id"], b["name"], b["event"], b["date"], ", ".join(b["after"]) or "First issue"] for b in CHG["baselines"]])
+        use([b["id"] for b in CHG["baselines"]]); return tbl(["ID", "Name", "Set at", "Date", "Includes"], [[mark(b["id"], b["id"]), b["name"], b["event"], b["date"], ", ".join(b["after"]) or "First issue"] for b in CHG["baselines"]])
     if k == "ecrs":
         use([e["id"] for e in CHG["ecrs"]]); return tbl(["ID", "Title", "Status", "Date"], [[e["id"], e["title"], e["status"], e["date"]] for e in CHG["ecrs"]])
     if k == "rpmtrade":
         use(["P-001"]); E = {r: evaluate(model, {"rotationRate": r}) for r in (10, 12.5, 15)}
         row = lambda t, k, u, f: [t] + [f"{E[r][k]:.{f}f} {u}" for r in E]
-        return tbl(["Measure", "10 rpm", "12.5 rpm", "15 rpm"], [row("Update interval", "scanTime", "s", 1), row("Detection range", "psrDetectionRange", "NM", 1), row("Range margin", "psrRangeMargin", "dB", 1), row("Drive power", "drivePower", "kW", 1), row("Power reserve", "powerMargin", "%", 1),
+        return tbl(["Measure", "10 rpm", mark("P-001", "12.5 rpm"), "15 rpm"], [row("Update interval", "scanTime", "s", 1), row("Detection range", "psrDetectionRange", "NM", 1), row("Range margin", "psrRangeMargin", "dB", 1), row("Drive power", "drivePower", "kW", 1), row("Power reserve", "powerMargin", "%", 1),
                    ["Requirements failed"] + [", ".join(i for i, q in REQ.items() if q["constraint"] and not check(q, E[r])) or "None" for r in E]])
     sys.exit(f"{current}: unknown token {k}")
 
@@ -242,7 +250,8 @@ for m0 in re.finditer(r"^\| (HAZ-\d\d) \| ([^|]+) \| (\d) \| ([^|]+) \| ([^|]+) 
 for d in DOCS.values():
     current = d["id"]
     FIGN = 0
-    d["md"] = re.sub(r"\{\{([^}]+)\}\}", token, d["src"])
+    d["live"] = re.sub(r"\{\{([^}]+)\}\}", token, d["src"])
+    d["md"] = unmark(d["live"])
     left = set(IDRE.findall(d["src"])) - {d["id"]}
     uses[current] |= left
 for m0 in re.finditer(r"^\| (RSK-\d\d) \| ([^|]+) \| (\d) \| (\d) \| (\d+) \| ([^|]+) \|", DOCS["CAIRN-PLN-004"]["md"], re.M):
@@ -422,12 +431,29 @@ audit = {"items": len(N), "links": len(L), "isolated": [i for i in N if not deg[
          "suspect_links": suspect, "open_problems": [e["id"] for e in CHG["prs"] if e["status"] == "Open"], "open_changes": [e["id"] for e in CHG["ecrs"] if e["status"] not in ("Approved", "Rejected")]}
 json.dump(audit, open(ROOT / "data/audit.json", "w"), indent=1)
 for d in DOCS.values():
-    d["html"] = markdown.markdown(d["md"], extensions=["tables", "fenced_code"])
+    h = markdown.markdown(d["live"], extensions=["tables", "fenced_code"])
+    h = re.sub(r'alt="[^"]*"', lambda m0: unmark(m0[0]), h)
+    h = re.sub("\ue000(\\w+):([^\ue001]*)\ue001", r'<span data-\1="\2">', h).replace("\ue002", "</span>")
+    count = iter(range(10 ** 6))                                             # number every block, so a link can land on it
+    d["html"] = re.sub(r"<(p|li|tr|pre|h2|h3)>", lambda m0: f'<{m0[1]} data-b="{next(count)}">', h)
+# Where each item appears: document -> item -> block numbers. A link that lands nowhere stops the build.
+WEBID = re.compile(IDRE.pattern[:-3] + r"|CRN-\d{4}|[PM]-\d{3})\b")
+places = {}
+for d in DOCS.values():
+    at = defaultdict(list)
+    for b in re.split(r'(?=<(?:p|li|tr|pre|h2|h3) data-b=)', d["html"])[1:]:
+        n = int(re.match(r'<\w+ data-b="(\d+)"', b)[1])
+        for x in dict.fromkeys(re.findall(r'data-(?:v|ref)="([^"]+)"', b) + WEBID.findall(re.sub(r"<[^>]+>", " ", b))):
+            if x in N and x != d["id"]: at[x].append(n)
+    places[d["id"]] = at
+lost = [(l["to"], l["from"]) for l in L if l["type"] in ("used in", "cited in", "listed in") and l["to"] in DOCS and l["from"] not in places[l["to"]]]
+if lost: sys.exit(f"{len(lost)} document links have no passage to land on: {lost[:40]}")
 W = ROOT / "web/data"
 W.mkdir(parents=True, exist_ok=True)
 json.dump({"domains": {k: v["name"] for k, v in PLAIN["domains"].items()}, "plain": {k: v for k, v in PLAIN.items() if k != "names"}, "nodes": list(N.values()), "links": L, "results": RES, "changes": CHG, "audit": audit, "scenarios": SCN, "simulation": SIM,
            "requirement_order": list(REQ), "documents": [{k: d[k] for k in ("id", "title", "phase", "rev", "date", "hist")} for d in DOCS.values()]}, open(W / "thread.json", "w"), ensure_ascii=False, separators=(",", ":"))
 json.dump({i: d["html"] for i, d in DOCS.items()}, open(W / "documents.json", "w"), ensure_ascii=False)
+json.dump(places, open(W / "places.json", "w"), separators=(",", ":"))
 json.dump({i: d["md"] for i, d in DOCS.items()}, open(W / "text.json", "w"), ensure_ascii=False)
 files = {"model/" + k: t for k, t in SRC.items()}
 files |= {f"software/cairn/{f.name}": f.read_text() for f in (ROOT / "software/cairn").glob("*.py")} | {f"software/tests/{f.name}": f.read_text() for f in (ROOT / "software/tests").glob("*.py")}

@@ -5,8 +5,8 @@ const TYPES = { need: 'Need', requirement: 'Requirement', usecase: 'Use case', p
 
 async function loadThread(progress) {
   const get = async (f) => { const r = await fetch('data/' + f); if (!r.ok) throw new Error(f + ' did not load'); const j = await r.json(); progress(f); return j; };
-  const [t, d, x, f] = await Promise.all(['thread.json', 'documents.json', 'text.json', 'files.json'].map(get));
-  Object.assign(T, t, { docs: d, text: x, files: f, list: t.nodes, nodes: {} });
+  const [t, d, x, f, places] = await Promise.all(['thread.json', 'documents.json', 'text.json', 'files.json', 'places.json'].map(get));
+  Object.assign(T, t, { places, docs: d, text: x, files: f, list: t.nodes, nodes: {} });
   for (const n of t.nodes) { T.nodes[n.id] = n; T.out[n.id] = []; T.in[n.id] = []; if (n.name) T.byName[n.name] = n; }
   for (const l of t.links) { T.out[l.from].push(l); T.in[l.to].push(l); }
   const ps = t.nodes.filter((n) => n.type === 'parameter'), ms = t.nodes.filter((n) => n.type === 'measure');
