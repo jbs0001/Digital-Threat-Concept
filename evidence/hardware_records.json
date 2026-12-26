@@ -1,0 +1,18 @@
+{"note": "Notional records written for this demonstration. No hardware exists.",
+ "records": [
+ {"tc":"TC-FAT-01","unit":"RSU-01","date":"2026-09-14","results":[["HW-010","Lowest gain in band",34.2,"dBi",">=",34.0],["HW-020","Widest azimuth beamwidth",1.41,"deg","<=",1.45]]},
+ {"tc":"TC-FAT-02","unit":"RSU-01","date":"2026-09-16","results":[["HW-060","Peak power at antenna port",14.4,"kW",">=",14.0],["HW-070","Power loss with 3 modules off",0.41,"dB","<=",0.5]]},
+ {"tc":"TC-FAT-03","unit":"RSU-01","date":"2026-09-16","results":[["HW-080","Noise figure",1.9,"dB","<=",2.2]]},
+ {"tc":"TC-FAT-04","unit":"RSU-01","date":"2026-09-18","results":[["HW-100","Largest rotation rate error",0.6,"%","<=",1.0],["HW-110","Encoder error",0.014,"deg","<=",0.02],["HW-120","Time to remove motor power",0.22,"s","<=",0.5]]},
+ {"tc":"TC-FAT-05","unit":"RSU-01","date":"2026-09-21","results":[["HW-130","Azimuth random error",0.066,"deg","<=",0.07],["HW-140","Mode S level 2 protocol cases passed",48,"of 48",">=",48]]},
+ {"tc":"TC-FAT-06","unit":"RSU-01","date":"2026-09-21","results":[["HW-150","Equivalent reception range",134,"NM",">=",120]]},
+ {"tc":"TC-FAT-07","unit":"RSU-01","date":"2026-09-23","results":[["HW-160","Time error after 24 h holdover",11.3,"us","<=",20],["SYS-260","Time error after 24 h holdover",11.3,"us","<=",100]]},
+ {"tc":"TC-FAT-08","unit":"RSU-01","date":"2026-09-24","results":[["HW-170","Prime power at 50 degC equivalent",30.8,"kW",">=",30],["HW-180","Interruption on transfer",0,"ms","<=",0],["SYS-230","Essential load time on battery",31,"min",">=",15]]},
+ {"tc":"TC-FAT-09","unit":"RSU-01","date":"2026-09-29","results":[["SYS-200","Functions passed at -30 and 50 degC",22,"of 22",">=",22],["HW-190","Cooling margin at 50 degC",33,"%",">=",20],["HW-210","Water found inside after spray",35,"ml","<=",0]]},
+ {"tc":"TC-FAT-10","unit":"RSU-01","date":"2026-10-02","results":[["SYS-150","Weighed gross mass",13342,"kg","<=",13600],["SYS-160","Transport height",4.04,"m","<=",4.10],["HW-030","Folded antenna width",2.41,"m","<=",2.45],["HW-040","Weighed antenna mass",788,"kg","<=",800]]},
+ {"tc":"TC-FAT-11","unit":"RSU-01","date":"2026-10-06","results":[["SW-RDP-010","Range resolution",138,"m","<=",150],["SW-RDP-020","Clutter suppression",47.5,"dB",">=",45],["SW-RDP-030","False plots per scan",0.7,"plots","<=",1],["SW-RDP-040","Plots combined correctly",99.4,"%",">=",99],["SW-RDP-050","Release delay after sector end",0.11,"s","<=",0.12]]},
+ {"tc":"TC-SAT-01","unit":"RSU-01","date":"2026-10-20","results":[["SYS-170","Arrival to first plots",4.8,"h","<=",6],["HW-200","Level error on 3 degree slope",0.03,"deg","<=",0.05],["HW-230","Earthing resistance",6.2,"ohm","<=",10]]},
+ {"tc":"TC-SAT-02","unit":"RSU-01","date":"2026-10-21","results":[["SYS-240","Remote functions passed",31,"of 31",">=",31]]},
+ {"tc":"TC-SAT-03","unit":"RSU-01","date":"2026-10-22","results":[["SYS-250","Longest unit replacement",52,"min","<=",60],["HW-220","Units blocked by another unit",0,"units","<=",0]]},
+ {"tc":"TC-SAT-04","unit":"RSU-01","date":"2026-10-22","results":[["SYS-280","Hatches that stopped rotation and transmission",4,"of 4",">=",4]]}
+ ]}

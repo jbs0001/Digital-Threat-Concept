@@ -1,0 +1,62 @@
+[
+ {
+  "id": "SV-01",
+  "what": "Geodetic to earth-centred conversion, worst of 500 points",
+  "reference": "PROJ library",
+  "simulator": 6.683496802303625e-09,
+  "expected": 0,
+  "tolerance": 0.01,
+  "unit": "m",
+  "pass": true
+ },
+ {
+  "id": "SV-02",
+  "what": "Polar to system plane round trip, worst of 500 points",
+  "reference": "Exact inverse geometry",
+  "simulator": 0.19260087823274635,
+  "expected": 0,
+  "tolerance": 1.0,
+  "unit": "m",
+  "pass": true
+ },
+ {
+  "id": "SV-03",
+  "what": "Detection probability realised",
+  "reference": "Input value",
+  "simulator": 0.898794536369702,
+  "expected": 0.9,
+  "tolerance": 0.01,
+  "unit": "1",
+  "pass": true
+ },
+ {
+  "id": "SV-04",
+  "what": "Plots generated compared with traffic, units and scan time",
+  "reference": "Closed form count",
+  "simulator": 5857.0,
+  "expected": 6000.0,
+  "tolerance": 180,
+  "unit": "plots",
+  "pass": true
+ },
+ {
+  "id": "SV-05",
+  "what": "Tracker error in steady state, one axis",
+  "reference": "Riccati equation solution",
+  "simulator": 30.05885803372018,
+  "expected": 29.649600046423735,
+  "tolerance": 2.0,
+  "unit": "m",
+  "pass": true
+ },
+ {
+  "id": "SV-06",
+  "what": "Error grows when azimuth bias is added and registration is off",
+  "reference": "Expected direction of effect",
+  "simulator": 7.98,
+  "expected": "above 2",
+  "tolerance": "",
+  "unit": "ratio",
+  "pass": true
+ }
+]

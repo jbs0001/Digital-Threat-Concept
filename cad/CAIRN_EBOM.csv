@@ -1,0 +1,17 @@
+Item,Part number,Description,Model element,Quantity,Unit mass kg,Make or buy
+1,CRN-1010,Trailer chassis,network.rsu.trailer,1,5200,Make
+2,CRN-1020,Wheels and axles,network.rsu.trailer,1,included in parent,Buy
+3,CRN-1030,Outriggers,network.rsu.trailer,1,included in parent,Make
+4,CRN-1040,Lift mast,network.rsu.trailer,1,980,Make
+5,CRN-1050,Equipment shelter,network.rsu.shelter,1,1850,Buy
+6,CRN-1060,Power unit,network.rsu.power,1,1450,Buy
+7,CRN-1070,Cooling unit,network.rsu.cooling,1,410,Buy
+8,CRN-1080,Pedestal and drive,network.rsu.pedestal,1,1240,Make
+9,CRN-1090,Antenna turntable,network.rsu.pedestal,1,included in parent,Make
+10,CRN-1100,Primary antenna,network.rsu.psr,1,780,Make
+11,CRN-1110,Secondary radar antenna,network.rsu.ssr,1,165,Buy
+12,CRN-1120,"ADS-B, time and link antennas",network.rsu.adsb,1,included in parent,Buy
+13,CRN-1130,Transmitter and receiver cabinet,network.rsu.transmitter,1,620,Make
+14,CRN-1140,Processing cabinet,network.rsu.processor,1,340,Buy
+15,CRN-1150,"Cables, earthing kit and spares",network.rsu.trailer,1,260,Buy
+,,Total,,,13295,

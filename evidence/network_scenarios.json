@@ -1,0 +1,210 @@
+{
+ "seeds": [
+  1,
+  2,
+  3,
+  4,
+  5,
+  6,
+  7,
+  8
+ ],
+ "common_inputs": {
+  "rpm": 12.5,
+  "sigma_rng": 30.0,
+  "sigma_az": 0.068,
+  "range_nm": 120.0,
+  "units": 4,
+  "spacing_nm": 45.0,
+  "tracker": {
+   "coast_limit": 25.0
+  }
+ },
+ "scenarios": {
+  "steady": {
+   "inputs": {},
+   "runs": 8,
+   "samples": 12633,
+   "rms_m": 31.437342118974133,
+   "rms_worst_run_m": 33.594123992831115,
+   "p95_m": 60.74877455086079,
+   "speed_rms_ms": 6.903472306959438,
+   "continuity": 1.0,
+   "false_tracks_per_update": 0.0,
+   "id_changes": 0,
+   "worst_az_bias_error_deg": 0.004470895224836319,
+   "worst_rng_bias_error_m": 2.692023253411506,
+   "rms_by_run": [
+    30.56,
+    30.94,
+    31.5,
+    31.11,
+    32.45,
+    33.59,
+    30.7,
+    31.3
+   ]
+  },
+  "manoeuvre": {
+   "inputs": {
+    "manoeuvre": true
+   },
+   "runs": 8,
+   "samples": 18127,
+   "rms_m": 74.26825599052705,
+   "rms_worst_run_m": 78.50633135950417,
+   "p95_m": 152.9067987593785,
+   "speed_rms_ms": 27.775620498675888,
+   "continuity": 0.9989783811590677,
+   "false_tracks_per_update": 0.0,
+   "id_changes": 7,
+   "worst_az_bias_error_deg": 0.004380873929975923,
+   "worst_rng_bias_error_m": 1.6364118778185457,
+   "rms_by_run": [
+    74.16,
+    74.5,
+    70.1,
+    74.1,
+    68.23,
+    78.51,
+    76.01,
+    78.32
+   ]
+  },
+  "unit_loss": {
+   "inputs": {
+    "outage": [
+     1,
+     300,
+     600
+    ]
+   },
+   "runs": 8,
+   "samples": 12633,
+   "rms_m": 35.983333894476154,
+   "rms_worst_run_m": 37.40184816287151,
+   "p95_m": 69.6821767731881,
+   "speed_rms_ms": 7.358046079026298,
+   "continuity": 1.0,
+   "false_tracks_per_update": 0.0,
+   "id_changes": 0,
+   "worst_az_bias_error_deg": 0.0039981713288755605,
+   "worst_rng_bias_error_m": 2.4255739901791173,
+   "rms_by_run": [
+    34.73,
+    35.44,
+    36.85,
+    37.4,
+    36.38,
+    37.11,
+    34.25,
+    36.65
+   ]
+  },
+  "two_units": {
+   "inputs": {
+    "units": 2
+   },
+   "runs": 8,
+   "samples": 12633,
+   "rms_m": 47.123307577725036,
+   "rms_worst_run_m": 52.508002328375774,
+   "p95_m": 91.58698028241977,
+   "speed_rms_ms": 8.33787934108679,
+   "continuity": 0.9998026315789473,
+   "false_tracks_per_update": 0.0,
+   "id_changes": 1,
+   "worst_az_bias_error_deg": 0.002782545575238049,
+   "worst_rng_bias_error_m": 1.7643136983810024,
+   "rms_by_run": [
+    45.05,
+    46.67,
+    47.75,
+    45.03,
+    48.47,
+    52.51,
+    45.24,
+    47.28
+   ]
+  },
+  "three_units": {
+   "inputs": {
+    "units": 3
+   },
+   "runs": 8,
+   "samples": 12633,
+   "rms_m": 37.17709054731595,
+   "rms_worst_run_m": 43.16104839508982,
+   "p95_m": 71.35281104280138,
+   "speed_rms_ms": 7.443928467370345,
+   "continuity": 1.0,
+   "false_tracks_per_update": 0.0,
+   "id_changes": 0,
+   "worst_az_bias_error_deg": 0.005031136195237429,
+   "worst_rng_bias_error_m": 2.0765266161143145,
+   "rms_by_run": [
+    34.17,
+    34.56,
+    38.32,
+    36.05,
+    39.6,
+    43.16,
+    34.99,
+    38.13
+   ]
+  },
+  "steady_v1_0_no_registration": {
+   "inputs": {
+    "registration": false
+   },
+   "runs": 8,
+   "samples": 12633,
+   "rms_m": 76.09474695868374,
+   "rms_worst_run_m": 80.97117008521455,
+   "p95_m": 136.5185707690656,
+   "speed_rms_ms": 11.81288117087014,
+   "continuity": 0.998197042476847,
+   "false_tracks_per_update": 0.0,
+   "id_changes": 181,
+   "worst_az_bias_error_deg": 0.004470895224836319,
+   "worst_rng_bias_error_m": 2.692023253411506,
+   "rms_by_run": [
+    74.49,
+    80.97,
+    74.04,
+    71.84,
+    73.3,
+    80.06,
+    75.59,
+    77.28
+   ]
+  },
+  "ecr005_15rpm_manoeuvre": {
+   "inputs": {
+    "manoeuvre": true,
+    "rpm": 15.0
+   },
+   "runs": 8,
+   "samples": 18127,
+   "rms_m": 63.29567677707635,
+   "rms_worst_run_m": 66.59118165620028,
+   "p95_m": 127.9101524732666,
+   "speed_rms_ms": 25.466863773553293,
+   "continuity": 0.9995297888924014,
+   "false_tracks_per_update": 0.0,
+   "id_changes": 2,
+   "worst_az_bias_error_deg": 0.005465284060909653,
+   "worst_rng_bias_error_m": 2.109226766469689,
+   "rms_by_run": [
+    59.66,
+    63.95,
+    62.09,
+    64.62,
+    59.35,
+    66.59,
+    64.91,
+    64.8
+   ]
+  }
+ }
+}

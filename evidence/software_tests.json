@@ -1,0 +1,288 @@
+{
+ "version": "1.2.0",
+ "tests": [
+  {
+   "name": "test_all_units_place_aircraft_at_same_point",
+   "file": "test_fusion.py",
+   "reqs": [
+    "SW-NFT-010"
+   ],
+   "cases": 3,
+   "failed": 0,
+   "time_s": 0.001
+  },
+  {
+   "name": "test_slant_range_correction_matters",
+   "file": "test_fusion.py",
+   "reqs": [
+    "SW-NFT-010"
+   ],
+   "cases": 1,
+   "failed": 0,
+   "time_s": 0.0
+  },
+  {
+   "name": "test_address_keeps_crossing_aircraft_apart",
+   "file": "test_fusion.py",
+   "reqs": [
+    "SW-NFT-020"
+   ],
+   "cases": 1,
+   "failed": 0,
+   "time_s": 0.006
+  },
+  {
+   "name": "test_far_plot_starts_new_track",
+   "file": "test_fusion.py",
+   "reqs": [
+    "SW-NFT-020"
+   ],
+   "cases": 1,
+   "failed": 0,
+   "time_s": 0.001
+  },
+  {
+   "name": "test_track_confirms_on_third_plot",
+   "file": "test_fusion.py",
+   "reqs": [
+    "SW-NFT-030"
+   ],
+   "cases": 1,
+   "failed": 0,
+   "time_s": 0.001
+  },
+  {
+   "name": "test_three_plots_outside_window_do_not_confirm",
+   "file": "test_fusion.py",
+   "reqs": [
+    "SW-NFT-030"
+   ],
+   "cases": 1,
+   "failed": 0,
+   "time_s": 0.001
+  },
+  {
+   "name": "test_manoeuvre_model_takes_over_in_turn",
+   "file": "test_fusion.py",
+   "reqs": [
+    "SW-NFT-040"
+   ],
+   "cases": 1,
+   "failed": 0,
+   "time_s": 0.003
+  },
+  {
+   "name": "test_filter_consistency_in_steady_flight",
+   "file": "test_fusion.py",
+   "reqs": [
+    "SW-NFT-050"
+   ],
+   "cases": 1,
+   "failed": 0,
+   "time_s": 0.155
+  },
+  {
+   "name": "test_bias_estimate_converges_with_outliers",
+   "file": "test_fusion.py",
+   "reqs": [
+    "SW-NFT-060",
+    "SW-NFT-070"
+   ],
+   "cases": 1,
+   "failed": 0,
+   "time_s": 0.008
+  },
+  {
+   "name": "test_bias_handles_north_crossing",
+   "file": "test_fusion.py",
+   "reqs": [
+    "SW-NFT-060"
+   ],
+   "cases": 1,
+   "failed": 0,
+   "time_s": 0.001
+  },
+  {
+   "name": "test_coasted_track_is_marked_then_deleted",
+   "file": "test_fusion.py",
+   "reqs": [
+    "SW-NFT-080"
+   ],
+   "cases": 1,
+   "failed": 0,
+   "time_s": 0.001
+  },
+  {
+   "name": "test_late_plot_is_counted_and_ignored",
+   "file": "test_fusion.py",
+   "reqs": [
+    "SW-NFT-090"
+   ],
+   "cases": 1,
+   "failed": 0,
+   "time_s": 0.001
+  },
+  {
+   "name": "test_unknown_unit_is_rejected",
+   "file": "test_fusion.py",
+   "reqs": [
+    "SW-NFT-100"
+   ],
+   "cases": 1,
+   "failed": 0,
+   "time_s": 0.0
+  },
+  {
+   "name": "test_048_known_bytes",
+   "file": "test_gateway.py",
+   "reqs": [
+    "SW-GWY-010",
+    "SYS-130"
+   ],
+   "cases": 1,
+   "failed": 0,
+   "time_s": 0.0
+  },
+  {
+   "name": "test_048_round_trip_within_resolution",
+   "file": "test_gateway.py",
+   "reqs": [
+    "SW-GWY-010"
+   ],
+   "cases": 1,
+   "failed": 0,
+   "time_s": 0.0
+  },
+  {
+   "name": "test_negative_flight_level",
+   "file": "test_gateway.py",
+   "reqs": [
+    "SW-GWY-010"
+   ],
+   "cases": 1,
+   "failed": 0,
+   "time_s": 0.0
+  },
+  {
+   "name": "test_062_round_trip",
+   "file": "test_gateway.py",
+   "reqs": [
+    "SW-GWY-020",
+    "SYS-130"
+   ],
+   "cases": 2,
+   "failed": 0,
+   "time_s": 0.0
+  },
+  {
+   "name": "test_malformed_input_is_rejected",
+   "file": "test_gateway.py",
+   "reqs": [
+    "SW-GWY-030"
+   ],
+   "cases": 7,
+   "failed": 0,
+   "time_s": 0.001
+  },
+  {
+   "name": "test_every_single_byte_truncation_is_rejected",
+   "file": "test_gateway.py",
+   "reqs": [
+    "SW-GWY-030"
+   ],
+   "cases": 1,
+   "failed": 0,
+   "time_s": 0.0
+  },
+  {
+   "name": "test_states",
+   "file": "test_health.py",
+   "reqs": [
+    "SW-NMS-010"
+   ],
+   "cases": 1,
+   "failed": 0,
+   "time_s": 0.0
+  },
+  {
+   "name": "test_holdover_degrades_then_time_error_removes",
+   "file": "test_health.py",
+   "reqs": [
+    "SW-NMS-010"
+   ],
+   "cases": 1,
+   "failed": 0,
+   "time_s": 0.0
+  },
+  {
+   "name": "test_heartbeat_timeout_boundary",
+   "file": "test_health.py",
+   "reqs": [
+    "SW-NMS-020"
+   ],
+   "cases": 1,
+   "failed": 0,
+   "time_s": 0.0
+  },
+  {
+   "name": "test_plots_withheld_in_maintenance_and_offline",
+   "file": "test_health.py",
+   "reqs": [
+    "SW-NMS-030"
+   ],
+   "cases": 1,
+   "failed": 0,
+   "time_s": 0.0
+  },
+  {
+   "name": "test_each_change_logged_once_and_acknowledged",
+   "file": "test_health.py",
+   "reqs": [
+    "SW-NMS-040"
+   ],
+   "cases": 1,
+   "failed": 0,
+   "time_s": 0.0
+  },
+  {
+   "name": "test_operator_required",
+   "file": "test_health.py",
+   "reqs": [
+    "SW-NMS-050"
+   ],
+   "cases": 1,
+   "failed": 0,
+   "time_s": 0.0
+  },
+  {
+   "name": "test_turn_rate_and_speed",
+   "file": "test_netsim.py",
+   "reqs": [
+    "SW-SIM-010"
+   ],
+   "cases": 1,
+   "failed": 0,
+   "time_s": 0.001
+  },
+  {
+   "name": "test_detection_probability_and_outage_applied",
+   "file": "test_netsim.py",
+   "reqs": [
+    "SW-SIM-020"
+   ],
+   "cases": 1,
+   "failed": 0,
+   "time_s": 1.096
+  },
+  {
+   "name": "test_same_seed_same_result",
+   "file": "test_netsim.py",
+   "reqs": [
+    "SW-SIM-030"
+   ],
+   "cases": 1,
+   "failed": 0,
+   "time_s": 0.335
+  }
+ ]
+}

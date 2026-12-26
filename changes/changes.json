@@ -1,0 +1,260 @@
+{
+ "baselines": [
+  {
+   "id": "FBL",
+   "name": "Functional baseline",
+   "event": "System Requirements Review",
+   "date": "2026-03-12",
+   "after": []
+  },
+  {
+   "id": "ABL",
+   "name": "Allocated baseline",
+   "event": "Preliminary Design Review",
+   "date": "2026-06-04",
+   "after": [
+    "ECR-001"
+   ]
+  },
+  {
+   "id": "PBL",
+   "name": "Product baseline",
+   "event": "Critical Design Review",
+   "date": "2026-08-27",
+   "after": [
+    "ECR-001",
+    "ECR-002"
+   ]
+  },
+  {
+   "id": "PBL-1",
+   "name": "Product baseline, update 1",
+   "event": "Network test readiness",
+   "date": "2026-11-10",
+   "after": [
+    "ECR-001",
+    "ECR-002",
+    "ECR-003"
+   ]
+  }
+ ],
+ "ecrs": [
+  {
+   "id": "ECR-001",
+   "title": "Raise rotation rate to support 5 second updates",
+   "status": "Approved",
+   "date": "2026-05-07",
+   "reason": "Separation support near terminals needs a fresher picture than the 6 second interval first specified.",
+   "params": {
+    "rotationRate": [
+     10.0,
+     12.5
+    ],
+    "driveRatedPower": [
+     7.5,
+     11.0
+    ]
+   },
+   "reqs": {
+    "SYS-040": [
+     "A",
+     "B",
+     "Each unit shall update every target at intervals no longer than 6 seconds."
+    ],
+    "HW-100": [
+     "A",
+     "B",
+     "The pedestal shall rotate the antenna at 10 rpm within 1 percent in winds up to 28 m/s."
+    ]
+   },
+   "limits": {
+    "SYS-040": [
+     6.0,
+     5.0
+    ]
+   }
+  },
+  {
+   "id": "ECR-002",
+   "title": "Move to a heavier trailer rating",
+   "status": "Approved",
+   "date": "2026-08-13",
+   "reason": "The fold mechanism added antenna mass and the first trailer had no margin left.",
+   "params": {
+    "grossMassLimit": [
+     12500.0,
+     13600.0
+    ],
+    "trailerMass": [
+     4300.0,
+     5200.0
+    ],
+    "psrAntennaMass": [
+     690.0,
+     780.0
+    ]
+   },
+   "reqs": {
+    "SYS-150": [
+     "A",
+     "B",
+     "The gross mass of a unit in transport shall not exceed 12500 kg."
+    ],
+    "HW-040": [
+     "A",
+     "B",
+     "The primary antenna assembly mass shall not exceed 750 kg."
+    ]
+   },
+   "limits": {
+    "SYS-150": [
+     12500.0,
+     13600.0
+    ],
+    "HW-040": [
+     750.0,
+     800.0
+    ]
+   }
+  },
+  {
+   "id": "ECR-003",
+   "title": "Add sensor registration to the fusion tracker",
+   "status": "Approved",
+   "date": "2026-10-29",
+   "reason": "Network tests of tracker 1.0 showed unit bias driving the position error above the requirement. See PR-001.",
+   "params": {
+    "softwareRegistration": [
+     0.0,
+     1.0
+    ]
+   },
+   "reqs": {
+    "SYS-050": [
+     "A",
+     "B",
+     "The fused track position error shall not exceed 60 m RMS for aircraft in steady flight within 60 NM of the network centre."
+    ],
+    "SW-NFT-060": [
+     "A",
+     "B",
+     "The tracker shall accept a manually entered azimuth bias for each unit."
+    ],
+    "SW-NFT-070": [
+     "A",
+     "B",
+     "The tracker shall accept a manually entered range bias for each unit."
+    ]
+   },
+   "limits": {}
+  },
+  {
+   "id": "ECR-004",
+   "title": "Add electric de-icing to the primary antenna",
+   "status": "In review",
+   "date": "2026-12-08",
+   "reason": "The ice load analysis is still open and the sponsor wants a northern deployment option.",
+   "params": {
+    "deicingPower": [
+     0.0,
+     6.0
+    ],
+    "psrAntennaMass": [
+     780.0,
+     875.0
+    ],
+    "generatorRating": [
+     30.0,
+     36.0
+    ],
+    "powerUnitMass": [
+     1450.0,
+     1710.0
+    ]
+   },
+   "reqs": {},
+   "limits": {}
+  },
+  {
+   "id": "ECR-005",
+   "title": "Raise rotation rate to 15 rpm",
+   "status": "Draft",
+   "date": "2026-12-15",
+   "reason": "A faster update should reduce speed error in turns. See PR-003.",
+   "params": {
+    "rotationRate": [
+     12.5,
+     15.0
+    ]
+   },
+   "reqs": {},
+   "limits": {}
+  }
+ ],
+ "prs": [
+  {
+   "id": "PR-001",
+   "title": "Position error above limit with four units",
+   "status": "Closed",
+   "severity": "Major",
+   "opened": "2026-10-15",
+   "closed": "2026-11-09",
+   "reqs": [
+    "SYS-050"
+   ],
+   "tcs": [
+    "TC-NET-01"
+   ],
+   "ecr": "ECR-003",
+   "text": "Tracker 1.0 applied no bias correction. Units disagreed about the position of the same aircraft and track numbers changed often. Closed by ECR-003 and tracker 1.1."
+  },
+  {
+   "id": "PR-002",
+   "title": "Water found in shelter after spray test",
+   "status": "Open",
+   "severity": "Major",
+   "opened": "2026-09-29",
+   "closed": null,
+   "reqs": [
+    "HW-210"
+   ],
+   "tcs": [
+    "TC-FAT-09"
+   ],
+   "ecr": null,
+   "text": "35 ml of water collected below the cable entry panel. The gland plate gasket was compressed on one side only. A stiffer gland plate is being designed. The test will be repeated."
+  },
+  {
+   "id": "PR-003",
+   "title": "Speed error in hard turns above limit",
+   "status": "Open",
+   "severity": "Major",
+   "opened": "2026-11-17",
+   "closed": null,
+   "reqs": [
+    "SYS-070"
+   ],
+   "tcs": [
+    "TC-NET-02"
+   ],
+   "ecr": "ECR-005",
+   "text": "Both filter models assume constant velocity, so speed lags in a 3 degree per second turn. ECR-005 proposes a faster antenna. A coordinated turn model in the filter is the other option."
+  },
+  {
+   "id": "PR-004",
+   "title": "Late plot can start a false track",
+   "status": "Closed",
+   "severity": "Minor",
+   "opened": "2026-11-18",
+   "closed": "2026-11-20",
+   "reqs": [
+    "SW-NFT-090"
+   ],
+   "tcs": [
+    "TC-SFT-01"
+   ],
+   "ecr": null,
+   "text": "The age check ran after association, so a late plot outside the gate started a new track. Found by test_late_plot_is_counted_and_ignored. The check now runs first. Fixed in tracker 1.2."
+  }
+ ]
+}
