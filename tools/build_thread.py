@@ -383,6 +383,28 @@ def domain(n):
 
 for n in N.values(): n["domain"] = domain(n)
 
+# --- plain English -------------------------------------------------------
+PLAIN = json.load(open(ROOT / "docs/plain_language.json"))
+SPELL = [(r"\bPSR\b", "main radar"), (r"\bSSR\b", "transponder radar"), (r"\bMTBF\b", "time between failures,"), (r"(?i)manoeuvr", "maneuver"), (r"\bRCS\b", "echo size"), (r"\bLRU\b", "part")]
+left = set(PLAIN["names"])
+for n in N.values():
+    k = n["id"] if n["id"] in PLAIN["names"] else n.get("name")
+    if k in PLAIN["names"]: n["plain"] = PLAIN["names"][k]; left.discard(k)
+    elif n["type"] == "case": n["plain"] = n["text"].rstrip(".")
+    elif n["type"] == "test": n["plain"] = cap(n["title"].removeprefix("test_").replace("_", " "))
+    else:
+        t = n["title"]
+        for a, b in SPELL: t = re.sub(a, b, t)
+        n["plain"] = cap(t)
+    if n["type"] == "document":
+        body = re.split(r"^## .*$", DOCS[n["id"]]["md"], flags=re.M)[1].strip().split("\n\n")[0]
+        n["text"] = re.sub(r"[*`]", "", " ".join(re.split(r"(?<=[.?]) ", body)[:2]))
+if left: sys.exit(f"plain names for unknown items: {left}")
+need = {"|".join(sorted((N[l["from"]]["domain"], N[l["to"]]["domain"]))) for l in L if l["type"] != "listed in"}
+need = {k for k in need if len(set(k.split("|"))) == 2}
+if need - set(PLAIN["pairs"]): sys.exit(f"no plain sentence for {need - set(PLAIN['pairs'])}")
+if {l["type"] for l in L} - set(PLAIN["links"]): sys.exit("a link type has no plain sentence")
+
 # --- audit ---------------------------------------------------------------
 deg = defaultdict(int)
 for l in L: deg[l["from"]] += 1; deg[l["to"]] += 1
@@ -399,7 +421,7 @@ for d in DOCS.values():
     d["html"] = markdown.markdown(d["md"], extensions=["tables", "fenced_code"])
 W = ROOT / "web/data"
 W.mkdir(parents=True, exist_ok=True)
-json.dump({"domains": DOMAINS, "nodes": list(N.values()), "links": L, "results": RES, "changes": CHG, "audit": audit, "scenarios": SCN, "simulation": SIM,
+json.dump({"domains": {k: v["name"] for k, v in PLAIN["domains"].items()}, "plain": {k: v for k, v in PLAIN.items() if k != "names"}, "nodes": list(N.values()), "links": L, "results": RES, "changes": CHG, "audit": audit, "scenarios": SCN, "simulation": SIM,
            "requirement_order": list(REQ), "documents": [{k: d[k] for k in ("id", "title", "phase", "rev", "date", "hist")} for d in DOCS.values()]}, open(W / "thread.json", "w"), ensure_ascii=False, separators=(",", ":"))
 json.dump({i: d["html"] for i, d in DOCS.items()}, open(W / "documents.json", "w"), ensure_ascii=False)
 json.dump({i: d["md"] for i, d in DOCS.items()}, open(W / "text.json", "w"), ensure_ascii=False)

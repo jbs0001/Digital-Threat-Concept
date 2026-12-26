@@ -75,7 +75,7 @@ When a requirement gets a new revision, each artifact written against the earlie
 {{ecrs}}
 
 === CAIRN-PLN-003 | Digital Thread and MBSE Plan | Management | C | 2026-12-26
-hist: A 2026-02-05 First issue; B 2026-11-12 AI assistant rules added; C 2026-12-26 Engineering domains and system map
+hist: A 2026-02-05 First issue; B 2026-11-12 AI assistant rules added; C 2026-12-26 Engineering domains and plain language
 ## Purpose
 This plan explains how engineering data stays connected, so that a question about any one item can be answered from the whole record.
 
@@ -111,7 +111,9 @@ Every item belongs to one of eleven engineering domains. The domain says which d
 
 {{domains}}
 
-The system map in the console draws every item as a dot in its domain and every link that crosses between domains. It answers a question that a requirements matrix cannot: which disciplines must talk to each other, and about what. A change can be followed outward one step at a time. The first step shows what the change touches directly, and each later step shows what the step before it touches.
+The opening page of the console draws the domains as teams, under plain names. It answers a question that a requirements matrix cannot: which disciplines must talk to each other, and about what. Each connection has a sentence that says what passes between the two teams, with real examples behind it. A change is told as a short story in the order a person would ask about it: the idea, what moves, which promises are affected, what must be checked again, who has to update their work, whether it is still safe, and how it ended.
+
+The plain names and sentences are kept in docs/plain_language.json. The build fails if a connection or a kind of link has no plain sentence. Numbers in the stories come from the model formulas, so only the opening and closing sentences are written by hand.
 
 ## Automated checks
 The build fails if a document refers to an unknown identifier, if a formula cannot be evaluated, or if the model does not parse. It reports, without failing, requirements with no verification, suspect links and failed results.

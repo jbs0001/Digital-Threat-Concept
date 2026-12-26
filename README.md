@@ -13,6 +13,7 @@ The record covers the engineering V from stakeholder needs to accreditation. One
 | `docs/word/`, `docs/pdf/` | The same documents as Word and PDF files |
 | `software/` | Fusion tracker, sensor registration, ASTERIX gateway, health monitor, network simulator and tests |
 | `cad/` | Script, STEP and GLB assembly, parts list and general arrangement drawing |
+| `docs/plain_language.json` | Plain names and sentences used on the opening page |
 | `evidence/` | Test, scenario and simulator validation results |
 | `changes/` | Baselines, change requests and problem reports |
 | `tools/` | Builds, checks and the change script |
@@ -22,7 +23,7 @@ The record covers the engineering V from stakeholder needs to accreditation. One
 
 | View | Question it answers |
 |---|---|
-| System map | How do the engineering domains connect, and how does a change travel between them? |
+| Start here | In plain English: what does each team do, how do they connect, and what happens when something changes? |
 | Overview | Where does each item sit on the engineering V, and what needs a decision? |
 | Trace | What does this one item come from and lead to? |
 | Impact | What happens to every margin and verdict if this value changes? |

@@ -1,49 +1,32 @@
-/* System map: every item as a dot, grouped by engineering domain, with links between domains. */
-const MAP = { order: ['ops', 'se', 'rf', 'mech', 'pwr', 'rel', 'saf', 'te', 'ms', 'sw', 'cm'], W: 1240, H: 850, CW: 214, pos: {}, dot: {}, pairs: [] };
+/* Opening map: teams, how they connect, and changes told as short stories. */
+const MAP = { order: ['ops', 'se', 'rf', 'mech', 'pwr', 'sw', 'te', 'ms', 'saf', 'rel', 'cm'], pos: {}, pairs: [], items: {} };
 
 function layoutMap() {
   if (MAP.pairs.length) return;
-  const by = {}; for (const n of T.list) (by[n.domain] ||= []).push(n);
-  const rank = ['need', 'usecase', 'requirement', 'part', 'parameter', 'measure', 'code', 'cad', 'case', 'test', 'hazard', 'risk', 'baseline', 'change', 'problem', 'document'];
-  MAP.order.forEach((d, i) => {
-    const a = (i / MAP.order.length) * 2 * Math.PI - Math.PI / 2, items = by[d].sort((x, y) => rank.indexOf(x.type) - rank.indexOf(y.type)), per = 17, h = 46 + Math.ceil(items.length / per) * 11.4 + 6;
-    const cx = MAP.W / 2 + (MAP.W / 2 - MAP.CW / 2 - 8) * Math.cos(a), cy = MAP.H / 2 + (MAP.H / 2 - 62) * Math.sin(a), y = Math.max(6, Math.min(MAP.H - h - 6, cy - h / 2));
-    MAP.pos[d] = { x: cx - MAP.CW / 2, y, h, cx, cy: y + h / 2, items };
-    items.forEach((n, k) => MAP.dot[n.id] = [cx - MAP.CW / 2 + 15 + (k % per) * 11.5, y + 50 + Math.floor(k / per) * 11.4]);
-  });
-  const g = {}; for (const l of T.links) { const a = T.nodes[l.from].domain, b = T.nodes[l.to].domain; if (a !== b) (g[[a, b].sort().join('|')] ||= []).push(l); }
+  const at = { cm: [11, 9], ops: [37, 9], se: [63, 9], rf: [89, 9], mech: [89, 50], pwr: [89, 90], sw: [63, 90], te: [37, 90], ms: [11, 90], saf: [11, 63], rel: [11, 36] };
+  MAP.order.forEach((d) => { MAP.pos[d] = at[d]; MAP.items[d] = T.list.filter((n) => n.domain === d); });
+  const g = {}; for (const l of T.links) { const a = T.nodes[l.from].domain, b = T.nodes[l.to].domain; if (a !== b && l.type !== 'listed in') (g[[a, b].sort().join('|')] ||= []).push(l); }
   MAP.pairs = Object.entries(g).map(([k, ls]) => ({ k, a: k.split('|')[0], b: k.split('|')[1], ls })).sort((x, y) => y.ls.length - x.ls.length);
 }
-
-/* How a change travels. Each wave holds what the wave before it touches. */
-function waves(roots) {
-  const seen = new Map(roots.map((r) => [r, 0])), from = {}, out = [[...roots]], text = new Set(roots.filter((r) => ['need', 'requirement', 'change', 'problem', 'usecase', 'part', 'code'].includes(T.nodes[r].type)));
-  while (out.at(-1).length && out.length < 9) {
-    const next = [];
-    for (const id of out.at(-1)) {
-      const n = T.nodes[id], hop = (to, wording) => { if (seen.has(to)) return; seen.set(to, out.length); from[to] = id; if (wording) text.add(to); next.push(to); };
-      if (out.length > 1 && ['document', 'cad', 'hazard', 'risk', 'test', 'baseline', 'problem'].includes(n.type)) continue;
-      const w = text.has(id), go = (types, word) => outs(id, ...types).forEach((t) => hop(t, word));
-      if (n.type === 'requirement' || n.type === 'need') { if (w) go(['derives', 'satisfied by', 'implemented by'], true); go(['verified by']); if (w) go(['used in']); ins(id, 'controlled by', 'concerns').forEach((t) => hop(t)); }
-      else if (n.type === 'part') { go(['built as']); if (out.length === 1) { ins(id, 'satisfied by').forEach((t) => hop(t)); go(['used in']); } }
-      else if (n.type === 'code') { if (out.length === 1) { ins(id, 'implemented by').forEach((t) => hop(t)); } go(['used in']); }
-      else if (n.type === 'change') go(['changes', 'included in'], true);
-      else if (n.type === 'problem') go(['affects', 'leads to'], true);
-      else if (n.type === 'usecase') go(['needs', 'used in']);
-      else if (n.type === 'document') go(['cited in']);
-      else go(['feeds', 'constrains', 'sizes', 'input to', 'used in', 'run by', 'controlled by', 'concerns', 'raised']);
-    }
-    if (!next.length) break; out.push(next);
-  }
-  return { list: out, seen, from };
-}
-const curve = ([x1, y1], [x2, y2], k = 0.42) => { const mx = (x1 + x2) / 2, my = (y1 + y2) / 2; return `M${x1} ${y1}Q${mx + (MAP.W / 2 - mx) * k} ${my + (MAP.H / 2 - my) * k} ${x2} ${y2}`; };
-const edgeOf = (d, tx, ty) => { const p = MAP.pos[d], dx = tx - p.cx, dy = ty - p.cy, s = Math.min((MAP.CW / 2) / Math.abs(dx || 1e-6), (p.h / 2) / Math.abs(dy || 1e-6)); return [p.cx + dx * s, p.cy + dy * s]; };
 const between = (a, b) => MAP.pairs.find((p) => p.k === [a, b].sort().join('|'));
-/* The picture that stands for an item: the CAD part it sizes, satisfies or first reaches, else the whole unit. */
+
+/* What differs between two sets of values. */
+function compare(before, after, limits) {
+  const A = evaluate(before), B = evaluate(after), diff = (n) => Math.abs(A[n.name] - B[n.name]) > 1e-9 * Math.max(1, Math.abs(A[n.name]));
+  const row = (n) => ({ id: n.id, from: A[n.name], to: B[n.name], unit: n.unit, pct: A[n.name] ? (B[n.name] / A[n.name] - 1) * 100 : null });
+  const params = T.params.filter(diff), measures = T.measures.filter(diff), ids = [...params, ...measures].map((n) => n.id);
+  const reqs = uniq(ids.flatMap((i) => outs(i, 'constrains'))).map((i) => ({ id: i, was: holds(T.nodes[i], A, limits?.before), is: holds(T.nodes[i], B, limits?.after) }));
+  return { params: params.map(row), measures: measures.map(row).sort((a, b) => Math.abs(b.pct ?? 999) - Math.abs(a.pct ?? 999)), reqs,
+    cases: uniq([...reqs.flatMap((r) => outs(r.id, 'verified by')), ...params.flatMap((p) => outs(p.id, 'input to'))]),
+    work: uniq([...params.flatMap((p) => outs(p.id, 'sizes')), ...ids.flatMap((i) => outs(i, 'used in'))]), hazards: uniq(reqs.flatMap((r) => ins(r.id, 'controlled by'))) };
+}
+const pickOf = (m, k) => Object.fromEntries(Object.entries(m || {}).map(([n, x]) => [n, x[k]]));
+
+/* The CAD part an item is about, for the picture in the middle. */
 function pictureOf(id) {
-  const ok = (c) => c && +c.slice(4) >= 1010 && +c.slice(4) <= 1120, near = (i) => T.nodes[i].type === 'cad' ? [i] : [...outs(i, 'sizes'), ...(T.nodes[i].type === 'part' ? [i] : outs(i, 'satisfied by')).flatMap((p) => outs(p, 'built as'))];
-  const e = T.changes.ecrs.find((x) => x.id === id), start = e ? Object.keys(e.params).map((n) => T.byName[n].id) : [id];
-  for (const wave of waves(start).list.slice(0, 4)) for (const i of wave) { const c = near(i).filter(ok); if (c.length) return c[0]; }
+  const ok = (c) => +c?.slice(4) >= 1010 && +c.slice(4) <= 1120, near = (i) => T.nodes[i].type === 'cad' ? [i] : [...outs(i, 'sizes'), ...(T.nodes[i].type === 'part' ? [i] : outs(i, 'satisfied by')).flatMap((p) => outs(p, 'built as'))];
+  const e = T.changes.ecrs.find((x) => x.id === id) || T.changes.ecrs.find((x) => x.id === T.changes.prs.find((p) => p.id === id)?.ecr);
+  let q = e ? [...Object.keys(e.params).map((n) => T.byName[n].id), ...Object.keys(e.reqs)] : [id, ...outs(id, 'affects')];
+  for (let k = 0; k < 4; k++) { for (const i of q) { const c = near(i).find(ok); if (c) return c; } q = uniq(q.flatMap((i) => outs(i, 'feeds', 'constrains'))); }
   return 'unit';
 }

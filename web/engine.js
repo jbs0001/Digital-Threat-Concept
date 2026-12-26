@@ -110,7 +110,7 @@ function search(q, type, max = 12) {
   const w = q.toLowerCase().split(/\s+/).filter(Boolean);
   return T.list.map((n) => {
     if (type && n.type !== type) return null;
-    const id = n.id.toLowerCase(), t = n.title.toLowerCase(), b = (n.text + ' ' + (n.name || '') + ' ' + TYPES[n.type]).toLowerCase();
+    const id = n.id.toLowerCase(), t = (n.title + ' ' + n.plain).toLowerCase(), b = (n.text + ' ' + (n.name || '') + ' ' + TYPES[n.type]).toLowerCase();
     let s = id === q.toLowerCase() ? 100 : 0;
     for (const x of w) s += id.includes(x) ? 8 : t.includes(x) ? 5 : b.includes(x) ? 2 : -4;
     return s > 0 ? [s, n] : null;
