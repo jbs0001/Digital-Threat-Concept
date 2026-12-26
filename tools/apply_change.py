@@ -49,6 +49,17 @@ for n, (_, v) in ecr["params"].items():
     s, k = re.subn(rf"(attribute {n} : Real = )[^{{]+?( \{{)", rf"\g<1>{float(v)}\2", s)
     assert k == 1
 f.write_text(s)
+f = ROOT / "model/05_CAIRN_Requirements.sysml"
+s = f.read_text()
+for i, (old, new, was, *now_text) in ecr["reqs"].items():
+    r = model["reqs"][i]
+    if r["rev"] != old:
+        sys.exit(f"{i} is at revision {r['rev']}, not {old}")
+    a = s.index(f"requirement <'{i}'>")
+    b = s.index("@Control", a)
+    e = s.index("\n", b)
+    s = s[:a] + s[a:b].replace(was, now_text[0]) + s[b:e].replace(f'rev = "{old}"', f'rev = "{new}"') + s[e:]
+f.write_text(s)
 ecr["status"] = "Approved"
 json.dump(book, open(path, "w"), indent=1)
 print(ecr["id"], "applied. Run tools/build_all.sh next.")

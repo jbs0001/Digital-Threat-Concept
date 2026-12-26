@@ -168,8 +168,8 @@ Water collected below the cable entry panel. The gasket was compressed on one si
 ## Results close to a limit
 Folded width, transport height and azimuth beamwidth pass with little to spare. The weighed mass leaves 258 kg of margin where the estimate predicted {{p:massMargin}}.
 
-=== CAIRN-TPR-002 | Software Test Description: Fusion Software | Verification | B | 2026-11-20
-hist: A 2026-08-28 First issue; B 2026-11-20 Late plot case strengthened after PR-004
+=== CAIRN-TPR-002 | Software Test Description: Fusion Software | Verification | C | 2026-12-26
+hist: A 2026-08-28 First issue; B 2026-11-20 Late plot case strengthened after PR-004; C 2026-12-26 Turn model cases added
 ## Purpose
 This document describes the automated tests for the fusion tracker, registration, gateway, network management and simulator.
 
@@ -191,8 +191,8 @@ Tests run with pytest. Each test names the requirement it verifies in a marker, 
 ## Environment
 Python with NumPy, SciPy and pytest. No network access is needed. The full set runs in under a minute.
 
-=== CAIRN-TRP-002 | Software Test Report: Version 1.2.0 | Verification | A | 2026-12-22
-hist: A 2026-12-22 First issue
+=== CAIRN-TRP-002 | Software Test Report: Version 1.3.0 | Verification | B | 2026-12-26
+hist: A 2026-12-22 First issue; B 2026-12-26 Version 1.3.0
 ## Summary
 {{testsummary}}
 
@@ -207,8 +207,8 @@ Every fusion, gateway and simulator requirement has at least one passing test. I
 ## Defects found
 PR-004 was found by this test set and corrected in version 1.2.0.
 
-=== CAIRN-TPR-003 | Network Test Procedure | Verification | B | 2026-11-10
-hist: A 2026-09-20 First issue; B 2026-11-10 Unit loss case timing fixed
+=== CAIRN-TPR-003 | Network Test Procedure | Verification | C | 2026-12-26
+hist: A 2026-09-20 First issue; B 2026-11-10 Unit loss case timing fixed; C 2026-12-26 12 unit case added
 ## Purpose
 This procedure defines the network cases TC-NET-01 to TC-NET-05.
 
@@ -231,7 +231,7 @@ The first 240 seconds give registration time to converge, which matches SW-NFT-0
 | TC-NET-01 | None | Position 50 m RMS, continuity 97 percent, 1 false track |
 | TC-NET-02 | Aircraft turn at 3 degrees per second | Position 100 m RMS, speed 20 m/s RMS |
 | TC-NET-03 | Unit 1 silent from 300 s | Same limits as TC-NET-01 |
-| TC-NET-04 | Two and three units | Same position limit |
+| TC-NET-04 | Two, three and twelve units. Twelve units use 90 aircraft over a 90 NM radius | Same limits as TC-NET-01 |
 | TC-NET-05 | None | Mean interval below 5 s |
 
 ## Scoring
@@ -240,10 +240,10 @@ Each system track is compared with the true position at the same time. Errors fr
 ## Repeatability
 The seed fixes every random draw. Anyone can repeat a run with tools/run_evidence.py.
 
-=== CAIRN-TRP-003 | Network Test Report | Verification | A | 2026-12-22
-hist: A 2026-12-22 First issue
+=== CAIRN-TRP-003 | Network Test Report | Verification | B | 2026-12-26
+hist: A 2026-12-22 First issue; B 2026-12-26 Tracker 1.3 and 12 units
 ## Summary
-The network meets its requirements for steady flight, unit loss and position in turns. It **fails** the speed requirement in turns. SYS-070 needs 20 m/s and the result is {{ev:manoeuvre.speed_rms_ms}} m/s.
+Every network requirement passes with tracker version 1.3. Version 1.2 failed the speed requirement in turns. SYS-070 allows 20 m/s. The result was {{ev:manoeuvre_v1_2_two_models.speed_rms_ms}} m/s and is now {{ev:manoeuvre.speed_rms_ms}} m/s.
 
 These results come from running the simulator with the real tracker code.
 
@@ -262,15 +262,13 @@ These results come from running the simulator with the real tracker code.
 | TC-NET-04 | SYS-140 | {{verdict:SYS-140}} |
 | TC-NET-05 | SYS-040 | {{verdict:SYS-040}} |
 
-SYS-140 is partial because networks of two to four units were run, and the requirement goes to 12.
+## The failure and its correction
+Both models of version 1.2 assumed constant velocity. In a 3 degree per second turn an aircraft at 200 m/s changes its velocity by about 50 m/s between updates of one unit. The filter followed the position but its velocity trailed. PR-003 recorded the failure.
 
-## The failure
-Both filter models assume constant velocity. In a 3 degree per second turn an aircraft at 200 m/s changes its velocity by about 50 m/s between updates of one unit. The manoeuvre model follows the position but its velocity trails. PR-003 is open.
-
-The run at 15 rpm was added to test ECR-005. Speed error fell to {{ev:ecr005_15rpm_manoeuvre.speed_rms_ms}} m/s, still above the limit.
+A run at 15 rpm tested ECR-005. Speed error was {{ev:ecr005_15rpm_manoeuvre.speed_rms_ms}} m/s, still above the limit. ECR-006 then added a model that estimates turn rate, and the case passed. Steady flight was repeated and did not get worse.
 
 ## Recommendation
-Do not proceed to System Verification Review until PR-003 is closed.
+Close PR-003. The network cases no longer hold back the System Verification Review. The items that do are listed in CAIRN-SPC-004.
 
 === CAIRN-MSV-001 | Simulation Accreditation Plan | VV&A | A | 2026-08-30
 hist: A 2026-08-30 First issue
@@ -349,8 +347,8 @@ Unit tests under TC-SFT-05 check turn geometry, detection, outage and repeatabil
 ## Validation
 No measured data from a real network exists. Validation therefore compares NETSIM with independent calculations and libraries. This is weaker than comparison with live data, and the accreditation must say so.
 
-=== CAIRN-MSV-003 | Simulation V&V Report | VV&A | A | 2026-12-22
-hist: A 2026-12-22 First issue
+=== CAIRN-MSV-003 | Simulation V&V Report | VV&A | B | 2026-12-26
+hist: A 2026-12-22 First issue; B 2026-12-26 Checks repeated for version 1.3
 ## Summary
 NETSIM meets all six acceptability criteria. The results come from running the checks.
 
@@ -372,14 +370,14 @@ NETSIM meets all six acceptability criteria. The results come from running the c
 ## Known shared code
 NETSIM and the tracker both use the module geo.py. An error there could cancel out and stay hidden. SV-01 checks that module against an outside library for this reason.
 
-=== CAIRN-MSV-004 | Simulation Accreditation Report | VV&A | A | 2026-12-23
-hist: A 2026-12-23 First issue
+=== CAIRN-MSV-004 | Simulation Accreditation Report | VV&A | B | 2026-12-26
+hist: A 2026-12-23 First issue; B 2026-12-26 Accreditation renewed after the simulator changed
 ## Decision
-NETSIM version 1.2.0 is **accredited with limits** as evidence for network cases TC-NET-01 to TC-NET-05, in support of SYS-320. This is a notional decision made for the demonstration.
+NETSIM version 1.3.0 is **accredited with limits** as evidence for network cases TC-NET-01 to TC-NET-05, in support of SYS-320. This is a notional decision made for the demonstration.
 
 ## Limits
 1. Results may support a decision to begin flight trials. They may not replace the trials.
-2. Results apply to networks of two to four units on open terrain.
+2. Results apply to networks of up to 12 units on open terrain. Sizes of two, three, four and twelve were run.
 3. Position results carry an allowance of 20 percent for error correlation that is not modelled.
 4. Any change to netsim.py, geo.py or the scenario settings suspends the accreditation until the validation cases run again.
 
@@ -387,10 +385,13 @@ NETSIM version 1.2.0 is **accredited with limits** as evidence for network cases
 {{simval}}
 
 ## Effect of the allowance
-With 20 percent added, steady flight error becomes {{ev120:steady.rms_m}} m against 50 m, and the turning case becomes {{ev120:manoeuvre.rms_m}} m against 100 m. Both still pass. The speed error in turns fails with or without the allowance.
+With 20 percent added, steady flight error becomes {{ev120:steady.rms_m}} m against 50 m, and the turning case becomes {{ev120:manoeuvre.rms_m}} m against 100 m. Both still pass. The speed error in turns becomes {{ev120:manoeuvre.speed_rms_ms}} m/s against 20 m/s and also passes, though with little to spare.
+
+## Why the accreditation was renewed
+The layout for 5 to 12 units changed netsim.py. Limit 4 suspended the accreditation at that point. All six checks were repeated and passed before new results were used.
 
 ## Residual risk
 The main risk is that real errors are correlated more than allowed for. RSK-04 carries it. Recorded data from the first two units should be compared with NETSIM as soon as both are running.
 
 ## Expiry
-The accreditation ends on 2027-12-23, or at the first flight trial report, whichever comes first.
+The accreditation ends on 2027-12-26, or at the first flight trial report, whichever comes first.

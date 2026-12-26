@@ -104,7 +104,7 @@ a.axvline(24, color=INK, ls="--", lw=1.2); a.text(24.1, .72, "80 % line", fontsi
 a.set(xlim=(0, 30.6), ylim=(-.75, 1), yticks=[], xlabel="Kilowatts"); a.spines["left"].set_visible(False); save(f, "power")
 
 f, a = plt.subplots(figsize=(8, 3.5))
-N = [("Four units, no registration", "steady_v1_0_no_registration", 50), ("Four units", "steady", 50), ("One unit lost", "unit_loss", 50), ("Three units", "three_units", 50), ("Two units", "two_units", 50), ("Hard turns", "manoeuvre", 100)][::-1]
+N = [("Four units, no registration", "steady_v1_0_no_registration", 50), ("Four units", "steady", 50), ("One unit lost", "unit_loss", 50), ("Three units", "three_units", 50), ("Two units", "two_units", 50), ("Twelve units", "twelve_units", 50), ("Hard turns", "manoeuvre", 100)][::-1]
 for i, (n, k, lim) in enumerate(N):
     x = ev[k]["rms_m"]; a.barh(i, x, color=RED if x > lim else BLUE, height=.6); a.plot([lim, lim], [i - .38, i + .38], color=INK, lw=2.2); a.text(max(x, lim) + 1.5, i, f"{x:.0f} m", va="center", fontsize=9.5)
 a.set(yticks=range(len(N)), yticklabels=[n for n, _, _ in N], xlabel="Position error, m RMS. The black mark is the limit.", xlim=(0, 115)); save(f, "accuracy")
@@ -116,6 +116,12 @@ a.axvspan(8, 12, color="#f1f3f7"); a.text(10, 41, "Update slower than 5 s", ha="
 a.text(17.9, E[-1]["powerMargin"] + 9, "Power margin, %", color=BLUE, ha="right", fontsize=9.5); a.text(13.2, 11, "Range margin,\ntenths of a dB", color=TEAL, ha="center", fontsize=9.5)
 for x in (10, 12.5, 15): a.axvline(x, color=GREY, lw=.8, ls=":")
 a.set(xlabel="Rotation rate, rpm", ylim=(0, 45), xlim=(8, 18)); save(f, "trade")
+
+f, a = plt.subplots(figsize=(8, 2.2))
+for i, (n, k) in enumerate([("Version 1.2", "manoeuvre_v1_2_two_models"), ("Version 1.2 at 15 rpm", "ecr005_15rpm_manoeuvre"), ("Version 1.3, turn model", "manoeuvre")][::-1]):
+    x = ev[k]["speed_rms_ms"]; a.barh(i, x, color=RED if x > 20 else BLUE, height=.6); a.text(x + .4, i, f"{x:.1f} m/s", va="center", fontsize=9.5)
+a.axvline(20, color=INK, lw=2); a.text(20.2, 2.42, "Limit 20 m/s", fontsize=9)
+a.set(yticks=range(3), yticklabels=["Version 1.3, turn model", "Version 1.2 at 15 rpm", "Version 1.2"], xlabel="Speed error in hard turns, m/s RMS", xlim=(0, 33)); save(f, "turnspeed")
 
 # --- general arrangement drawing -----------------------------------------
 import cairosvg

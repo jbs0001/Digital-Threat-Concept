@@ -339,8 +339,8 @@ Each requirement has at least one test that carries its identifier. Tests run on
 ## Versions
 The major number changes with the external interface, the minor number with behaviour, and the patch number with corrections only.
 
-=== CAIRN-SRS-001 | Software Requirements Specification: Fusion Tracker | Software | C | 2026-10-30
-hist: A 2026-06-04 First issue; B 2026-08-27 Late plot rule added; C 2026-10-30 Automatic registration from ECR-003
+=== CAIRN-SRS-001 | Software Requirements Specification: Fusion Tracker | Software | D | 2026-12-26
+hist: A 2026-06-04 First issue; B 2026-08-27 Late plot rule added; C 2026-10-30 Automatic registration from ECR-003; D 2026-12-26 Turn model from ECR-006
 ## Scope
 This specification covers the network fusion tracker and sensor registration.
 
@@ -353,7 +353,7 @@ This specification covers the network fusion tracker and sensor registration.
 | SW-NFT-010 | Same aircraft seen from four sites | All positions agree with truth within 60 m, with no measurement noise |
 | SW-NFT-020 | Two aircraft with addresses crossing within 100 m | Each track keeps its address |
 | SW-NFT-030 | Plots at set times | Third plot inside 20 s confirms, three plots over 30 s do not |
-| SW-NFT-040 | Straight flight, then a standard rate turn | Manoeuvre model weight goes from below 0.3 to above 0.7 |
+| SW-NFT-040 | Straight flight, then turns at 1.5 and 3 degrees per second, both directions | Turn model weight rises above 0.7, turn rate is within 0.4 degrees per second and speed vector within 8 m/s |
 | SW-NFT-050 | 60 random straight flights | Mean normalised error squared lies between 0.5 and 2.54 |
 | SW-NFT-060 | Known bias with noise and outliers | Residual below 0.02 degrees |
 | SW-NFT-070 | Known bias with noise and outliers | Residual below 15 m |
@@ -448,10 +448,10 @@ The display shows a map with unit states, a list of open alarms, and a detail pa
 ## Not yet implemented
 SW-NMS-060, the session lock, has no code and no verification case. It must be scheduled before the security test in TC-SAT-05.
 
-=== CAIRN-SDD-001 | Software Design Description: Fusion Tracker | Software | D | 2026-11-20
-hist: A 2026-06-30 First issue; B 2026-08-27 Assignment method changed; C 2026-11-02 Registration design; D 2026-11-20 Late plot check moved, PR-004
+=== CAIRN-SDD-001 | Software Design Description: Fusion Tracker | Software | E | 2026-12-26
+hist: A 2026-06-30 First issue; B 2026-08-27 Assignment method changed; C 2026-11-02 Registration design; D 2026-11-20 Late plot check moved, PR-004; E 2026-12-26 Turn model, ECR-006
 ## Purpose
-This document describes the design of tracker version 1.2 in enough detail to maintain it. The code is in software/cairn.
+This document describes the design of tracker version 1.3 in enough detail to maintain it. The code is in software/cairn.
 
 ## Modules
 {{modules:geo.py,imm.py,registration.py,fusion.py}}
@@ -461,7 +461,7 @@ This document describes the design of tracker version 1.2 in enough detail to ma
 |---|---|---|---|
 | Frame | geo.py | East-north-up frame at a point on WGS-84 | Origin, rotation matrix |
 | polar_to_system | geo.py | Range, azimuth and altitude to plane position | None |
-| Imm | imm.py | Two-model filter for one track | Two states, two covariances, mode weights, time |
+| Imm | imm.py | Three-model filter for one track | Three states, three covariances, mode weights, time |
 | BiasEstimator | registration.py | Range and azimuth bias of one unit | Estimate, covariance, counts |
 | Track | fusion.py | One aircraft | Filter, address, flight level, plot times |
 | NetworkFusionTracker | fusion.py | Everything for one network | Sites, biases, tracks, counters, clock |
@@ -495,14 +495,22 @@ The elevation angle comes from the triangle formed by the earth centre, the unit
 Here `rs` is the earth radius plus site height, `rt` is the earth radius plus aircraft altitude, and `r` is slant range. The point then moves through earth-centred coordinates into the plane. With no altitude, the code assumes 10 000 ft and widens the range error four times.
 
 ## Motion filter
-The interacting multiple model filter runs two nearly constant velocity models. State is position and velocity east and north.
+The interacting multiple model filter runs three models together. State is position and velocity east and north, and turn rate.
 
 | Model | Process noise | Mean time in model | Purpose |
 |---|---|---|---|
 | Steady | 0.05 m2/s3 | 120 s | Straight flight |
-| Manoeuvre | 60 m2/s3 | 40 s | Turns and speed changes |
+| Manoeuvre | 60 m2/s3 | 20 s | Speed changes and the start of a turn |
+| Turn | 0.5 m2/s3 | 40 s | Sustained turn at an estimated rate |
 
-The mode probability moves toward the model that predicts each plot better. Neither model contains a turn rate. In a sustained turn the velocity estimate therefore lags, which is the cause of PR-003.
+The mode probability moves toward the model that predicts each plot best. The first two models carry no turn rate. Their turn rate is reset to zero with an uncertainty of 0.06 rad/s, so that the turn model always starts with an open mind. Versions 1.0 to 1.2 had no turn model, and velocity lagged in a sustained turn. That was the cause of PR-003.
+
+## Turn model
+With turn rate `w` and interval `dt`, velocity rotates by the angle `w dt`:
+
+`vx' = cos(w dt) vx - sin(w dt) vy` and `vy' = sin(w dt) vx + cos(w dt) vy`
+
+Position follows the arc. The model is not linear in `w`, so the covariance uses the Jacobian of this step. Below 0.00001 radians of turn the straight line limit is used, which avoids division by a very small rate.
 
 ## Filter equations
 For model j with transition F and process noise Q, one update runs in this order.
@@ -542,8 +550,15 @@ Each unit has its own two-state filter for range bias and azimuth bias. The meas
 ## Cost of processing
 Distance computation grows with plots times tracks. A coarse test on separation, 25 km, comes first and removes nearly all pairs before any matrix work. Assignment grows with the cube of the smaller dimension, which is the number of plots in a sector, normally below 20.
 
-## Planned change for PR-003
-A third model with a constant turn rate would be added to imm.py. State grows to five elements for that model. The other modules do not change, because they use only position, velocity and covariance. TC-NET-02 is the acceptance case, and TC-NET-01 must be repeated to show that steady flight is no worse.
+## Design choice behind ECR-006
+Two ways to close PR-003 were compared on the same traffic.
+
+| Option | Speed error in turns | Side effects |
+|---|---|---|
+| Rotate at 15 rpm, two models | {{ev:ecr005_15rpm_manoeuvre.speed_rms_ms}} m/s | Fails SYS-220, needs a larger generator |
+| Turn model at 12.5 rpm | {{ev:manoeuvre.speed_rms_ms}} m/s | About half again as much filter arithmetic |
+
+Tuning used random seeds 11 to 13. Scoring uses seeds 1 to 8, so the result is not fitted to its own test.
 
 ## Error handling
 The tracker raises no exceptions for bad data. It counts and drops. Counters go to network management, where a rising count raises a maintenance alarm.
@@ -616,10 +631,10 @@ This document lists the data structures shared between software modules and the 
 ## Computed measures
 {{measures:all}}
 
-=== CAIRN-SVD-001 | Software Version Description | Software | C | 2026-11-20
-hist: A 2026-09-30 Version 1.0; B 2026-11-06 Version 1.1; C 2026-11-20 Version 1.2
+=== CAIRN-SVD-001 | Software Version Description | Software | D | 2026-12-26
+hist: A 2026-09-30 Version 1.0; B 2026-11-06 Version 1.1; C 2026-11-20 Version 1.2; D 2026-12-26 Version 1.3
 ## Version identified
-Network fusion software version 1.2.0.
+Network fusion software version 1.3.0.
 
 ## Changes
 | Version | Date | Change | Source |
@@ -627,6 +642,7 @@ Network fusion software version 1.2.0.
 | 1.0.0 | 2026-09-30 | First release for network test | CAIRN-SRS-001 rev B |
 | 1.1.0 | 2026-11-06 | Automatic registration | ECR-003, PR-001 |
 | 1.2.0 | 2026-11-20 | Late plots are dropped before association | PR-004 |
+| 1.3.0 | 2026-12-26 | Coordinated turn model in the motion filter | ECR-006, PR-003 |
 
 ## Contents
 {{modules:geo.py,imm.py,registration.py,fusion.py,asterix.py,health.py}}
@@ -635,7 +651,6 @@ Network fusion software version 1.2.0.
 Python 3.11 or later, NumPy and SciPy.
 
 ## Known problems
-- Speed error in sustained turns exceeds SYS-070. See PR-003.
 - The session lock of SW-NMS-060 is not implemented.
 
 ## Installation check

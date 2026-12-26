@@ -36,6 +36,18 @@
     "ECR-002",
     "ECR-003"
    ]
+  },
+  {
+   "id": "PBL-2",
+   "name": "Product baseline, update 2",
+   "event": "Turn model change board",
+   "date": "2026-12-26",
+   "after": [
+    "ECR-001",
+    "ECR-002",
+    "ECR-003",
+    "ECR-006"
+   ]
   }
  ],
  "ecrs": [
@@ -180,7 +192,7 @@
    "title": "Raise rotation rate to 15 rpm",
    "status": "Draft",
    "date": "2026-12-15",
-   "reason": "A faster update should reduce speed error in turns. See PR-003.",
+   "reason": "Raised when a faster update looked like a way to reduce speed error in turns. See PR-003, now closed by ECR-006. Recommended for withdrawal.",
    "params": {
     "rotationRate": [
      12.5,
@@ -189,6 +201,27 @@
    },
    "reqs": {},
    "limits": {}
+  },
+  {
+   "reqs": {
+    "SW-NFT-040": [
+     "A",
+     "B",
+     "The tracker shall estimate motion with an interacting multiple model filter that has a steady flight model and a manoeuvre model."
+    ]
+   },
+   "limits": {},
+   "id": "ECR-006",
+   "title": "Add a coordinated turn model to the fusion tracker",
+   "status": "Approved",
+   "date": "2026-12-26",
+   "reason": "The two-model filter cannot represent a sustained turn, so speed lags and SYS-070 fails. See PR-003. A third model that estimates turn rate removes the cause without touching hardware.",
+   "params": {
+    "trackerTurnModel": [
+     0.0,
+     1.0
+    ]
+   }
   }
  ],
  "prs": [
@@ -227,18 +260,18 @@
   {
    "id": "PR-003",
    "title": "Speed error in hard turns above limit",
-   "status": "Open",
+   "status": "Closed",
    "severity": "Major",
    "opened": "2026-11-17",
-   "closed": null,
+   "closed": "2026-12-26",
    "reqs": [
     "SYS-070"
    ],
    "tcs": [
     "TC-NET-02"
    ],
-   "ecr": "ECR-005",
-   "text": "Both filter models assume constant velocity, so speed lags in a 3 degree per second turn. ECR-005 proposes a faster antenna. A coordinated turn model in the filter is the other option."
+   "ecr": "ECR-006",
+   "text": "Both filter models assumed constant velocity, so speed lagged in a 3 degree per second turn. A faster antenna (ECR-005) was studied and did not solve it. Closed by ECR-006, which adds a coordinated turn model in tracker 1.3."
   },
   {
    "id": "PR-004",

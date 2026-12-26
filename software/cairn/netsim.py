@@ -14,10 +14,12 @@ REF = (44.0, -100.0)      # fictional network reference point
 
 
 def layout(n=4, spacing_nm=45.0):
-    """Units on a square (or triangle / line) with the given side length."""
+    """Units on a line, triangle or square, or on a grid four wide for 5 to 12 units."""
     h = spacing_nm * NM / 2
     pts = {1: [(0, 0)], 2: [(-h, 0), (h, 0)], 3: [(-h, -h * .577), (h, -h * .577), (0, h * 1.155)],
-           4: [(-h, -h), (h, -h), (h, h), (-h, h)]}[n]
+           4: [(-h, -h), (h, -h), (h, h), (-h, h)]}
+    grid = [((c - 1.5) * 2 * h, (r - 1) * 2 * h) for r in (1, 0, 2) for c in (1, 2, 0, 3)]
+    pts = pts[n] if n <= 4 else grid[:n]
     out = {}
     for i, (e, no) in enumerate(pts, 1):
         out[i] = Frame(REF[0] + no / 111100.0, REF[1] + e / (111100.0 * cos(radians(REF[0]))), 300.0)
@@ -57,16 +59,17 @@ class Aircraft:
 def run(seed=1, n_ac=40, duration=600.0, units=4, spacing_nm=45.0, rpm=12.5, sigma_rng=30.0, sigma_az=0.068,
         pd=0.97, range_nm=120.0, bias_rng=(80, -60, 45, -90), bias_az=(0.18, -0.22, 0.15, -0.12),
         registration=True, adsb=0.9, outage=None, time_error=None, manoeuvre=False, warmup=240.0,
-        tracker=None, false_plots=1.0):
+        tracker=None, false_plots=1.0, area_nm=60.0):
     """Run one scenario and score fused tracks against truth.
 
     outage: (unit, start, end); time_error: (unit, seconds of clock error).
     """
+    bias_rng, bias_az = [(b * 3)[:units] for b in (tuple(bias_rng), tuple(bias_az))]
     g = np.random.default_rng(seed)
     system = Frame(*REF)
     sites = layout(units, spacing_nm)
     nft = NetworkFusionTracker(sites, system, sigma_rng, sigma_az, registration=registration, **(tracker or {}))
-    fleet = [Aircraft(i, g, manoeuvre=manoeuvre) for i in range(n_ac)]
+    fleet = [Aircraft(i, g, area=area_nm * NM, manoeuvre=manoeuvre) for i in range(n_ac)]
     equipped = g.random(n_ac) < adsb
     scan = 60.0 / rpm
     phase = g.uniform(0, 360, units)
@@ -126,7 +129,7 @@ def run(seed=1, n_ac=40, duration=600.0, units=4, spacing_nm=45.0, rpm=12.5, sig
                 byaddr.setdefault(nft.tracks[o.number].address, []).append(o)
             false_tracks += len(byaddr.get(None, []))
             for a in fleet:
-                if hypot(a.e, a.n) > 60 * NM:
+                if hypot(a.e, a.n) > area_nm * NM:
                     continue
                 truth = system.from_ecef(system_ecef(system, a.e, a.n, a.fl * 100 * FT))[:2]
                 c = byaddr.get(a.address, [])

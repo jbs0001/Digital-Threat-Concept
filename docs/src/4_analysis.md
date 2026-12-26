@@ -43,8 +43,8 @@ The margin of {{p:psrRangeMargin}} must cover ageing, rain and module failures. 
 ## Limits of the analysis
 Terrain, anomalous propagation and rain are not modelled. The loss budget is an estimate, and TC-FAT-01 to TC-FAT-03 replace its largest terms with measurements.
 
-=== CAIRN-ANA-002 | Tracking Accuracy and Registration Analysis | Analysis | C | 2026-12-01
-hist: A 2026-07-10 First issue; B 2026-10-22 Bias case added; C 2026-12-01 Tracker 1.2 results
+=== CAIRN-ANA-002 | Tracking Accuracy and Registration Analysis | Analysis | D | 2026-12-26
+hist: A 2026-07-10 First issue; B 2026-10-22 Bias case added; C 2026-12-01 Tracker 1.2 results; D 2026-12-26 Tracker 1.3 results
 ## Question
 What limits the accuracy of the fused track, and what is gained by correcting unit bias?
 
@@ -64,15 +64,18 @@ Each unit has a small constant error in north alignment and range. Averaging doe
 
 {{fig:accuracy|Position error by scenario against the limits.}}
 
+{{fig:turnspeed|Speed error in hard turns before and after the turn model.}}
+
 ## Findings
 1. Without registration, position error is {{ev:steady_v1_0_no_registration.rms_m}} m and track numbers changed {{ev:steady_v1_0_no_registration.id_changes}} times over all runs. This fails SYS-050 and is the evidence behind PR-001.
 2. With registration, position error is {{ev:steady.rms_m}} m with {{ev:steady.id_changes}} number changes.
 3. Losing one unit raises the error to {{ev:unit_loss.rms_m}} m, which still meets the limit in SYS-100.
-4. In hard turns the position requirement SYS-060 is met at {{ev:manoeuvre.rms_m}} m, but speed error is {{ev:manoeuvre.speed_rms_ms}} m/s and SYS-070 fails.
-5. At 15 rpm the speed error in turns falls only to {{ev:ecr005_15rpm_manoeuvre.speed_rms_ms}} m/s. ECR-005 alone does not close PR-003.
+4. In hard turns, version 1.2 with two models gave a speed error of {{ev:manoeuvre_v1_2_two_models.speed_rms_ms}} m/s and failed SYS-070. Turning the antenna faster, as ECR-005 proposed, gave {{ev:ecr005_15rpm_manoeuvre.speed_rms_ms}} m/s and still failed.
+5. Version 1.3 adds a coordinated turn model. Speed error falls to {{ev:manoeuvre.speed_rms_ms}} m/s and position error to {{ev:manoeuvre.rms_m}} m. SYS-060 and SYS-070 both pass.
+6. A network of 12 units reaches {{ev:twelve_units.rms_m}} m over a wider area, which supports SYS-140.
 
-## Recommendation
-Add a coordinated turn model to the filter and run TC-NET-02 again before any decision on ECR-005.
+## Conclusion
+The error was in the motion model, not in the update rate. ECR-006 closes PR-003.
 
 === CAIRN-ANA-003 | Mass Properties and Transport Analysis | Analysis | B | 2026-08-13
 hist: A 2026-05-28 First issue; B 2026-08-13 Trailer and antenna mass of ECR-002
@@ -189,8 +192,8 @@ The model assumes that failures are independent. A storm or a regional power cut
 ## Maintainability
 The longest replacement in TC-SAT-03 took 52 minutes, for the drive motor. Mean down time of {{p:meanDownTime}} is mostly travel.
 
-=== CAIRN-ANA-008 | Latency, Timing and Throughput Analysis | Analysis | A | 2026-07-15
-hist: A 2026-07-15 First issue
+=== CAIRN-ANA-008 | Latency, Timing and Throughput Analysis | Analysis | B | 2026-12-26
+hist: A 2026-07-15 First issue; B 2026-12-26 12 unit run added
 ## Question
 How old is a track when automation receives it, and is there room for growth?
 
@@ -206,10 +209,10 @@ A clock error looks like an along-track position error. At 250 m/s, 100 microsec
 ## Throughput
 {{measuretable:backhaulLoad,scanTime}}
 
-With 12 units the active fusion node would receive three times the present plot rate. Tracker run time grows with plots times nearby tracks, and the simulator shows the present code has room. A 12 unit run is still needed for SYS-140.
+With 12 units the active fusion node would receive three times the present plot rate. Tracker run time grows with plots times nearby tracks, and a 12 unit run in the simulator met the accuracy limit for SYS-140. Run time on the target computer has not been measured.
 
-=== CAIRN-ANA-009 | Trade Study: Rotation Rate | Analysis | B | 2026-12-16
-hist: A 2026-05-06 Study for ECR-001; B 2026-12-16 15 rpm revisited for ECR-005
+=== CAIRN-ANA-009 | Trade Study: Rotation Rate | Analysis | C | 2026-12-26
+hist: A 2026-05-06 Study for ECR-001; B 2026-12-16 15 rpm revisited for ECR-005; C 2026-12-26 Conclusion updated after ECR-006
 ## Question
 Which rotation rate gives the best balance of update interval, detection, power and tracking?
 
@@ -222,13 +225,14 @@ Which rotation rate gives the best balance of update interval, detection, power 
 - 10 rpm fails SYS-040. It was the first baseline and led to ECR-001.
 - 12.5 rpm meets every computed requirement.
 - 15 rpm gives a fresher picture, but the power reserve fails SYS-220.
-- The speed error in turns improves by about 8 percent at 15 rpm. PR-003 needs an improvement of about 28 percent.
+- With the two-model tracker, speed error in turns was {{ev:manoeuvre_v1_2_two_models.speed_rms_ms}} m/s at 12.5 rpm and {{ev:ecr005_15rpm_manoeuvre.speed_rms_ms}} m/s at 15 rpm. PR-003 needed 20 m/s or less.
+- The turn model of ECR-006 reaches {{ev:manoeuvre.speed_rms_ms}} m/s at 12.5 rpm.
 
 ## Recommendation
-Stay at 12.5 rpm. Solve PR-003 in the tracker, where the cause is.
+Stay at 12.5 rpm and withdraw ECR-005. The cause was in the tracker and is fixed there.
 
-=== CAIRN-SAF-001 | System Safety Assessment | Specialty engineering | B | 2026-11-12
-hist: A 2026-07-30 First issue; B 2026-11-12 Bias hazard updated after PR-001
+=== CAIRN-SAF-001 | System Safety Assessment | Specialty engineering | C | 2026-12-26
+hist: A 2026-07-30 First issue; B 2026-11-12 Bias hazard updated after PR-001; C 2026-12-26 HAZ-11 controlled by ECR-006
 ## Purpose
 This assessment identifies hazards to air traffic service, staff and the public, and records how each is controlled.
 
@@ -248,7 +252,7 @@ Functional hazards are ranked by severity from 1 (catastrophic) to 5 (no effect)
 | HAZ-08 | Public exposed to radio energy | 4 | Fence distance, stop on loss of rotation | SYS-270 |
 | HAZ-09 | Unit overturns in high wind | 1 | Stow, outriggers, stability factor | SYS-190 |
 | HAZ-10 | Electric shock | 1 | Earthing, isolation, interlock | HW-230, SYS-280 |
-| HAZ-11 | Speed vector lags in a turn and delays a conflict alert | 2 | Open. See PR-003 | SYS-070 |
+| HAZ-11 | Speed vector lags in a turn and delays a conflict alert | 2 | Coordinated turn model in the tracker | SYS-070, SW-NFT-040 |
 
 ## Radio frequency exposure
 {{formulas:averageRfPower,exposureDistance}}
@@ -256,7 +260,7 @@ Functional hazards are ranked by severity from 1 (catastrophic) to 5 (no effect)
 With the antenna turning, average power density falls to the public limit at {{p:exposureDistance}} in the main beam. The fence stands at {{p:fenceDistance}}, and the beam passes well above head height. A stationary beam would reach the limit much farther out, so loss of rotation stops the transmitter in hardware.
 
 ## Open safety items
-HAZ-11 stays open until SYS-070 passes. No unit may support operational separation before then.
+HAZ-11 was open until ECR-006. SYS-070 now passes in simulation. Flight trials must confirm it before any unit supports operational separation.
 
 === CAIRN-SAF-002 | Failure Modes and Effects Analysis | Specialty engineering | A | 2026-08-05
 hist: A 2026-08-05 First issue

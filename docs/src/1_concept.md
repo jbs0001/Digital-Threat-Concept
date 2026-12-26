@@ -246,8 +246,8 @@ The transmitter combines {{p:moduleCount}}. HW-070 lets three fail before the lo
 ## Radar data processing
 {{reqs:SW-RDP-010,SW-RDP-020,SW-RDP-030,SW-RDP-040,SW-RDP-050}}
 
-=== CAIRN-SPC-003 | Network Fusion Node and Management Centre Specification | Requirements | B | 2026-10-30
-hist: A 2026-06-04 Preliminary Design Review; B 2026-10-30 ECR-003
+=== CAIRN-SPC-003 | Network Fusion Node and Management Centre Specification | Requirements | C | 2026-12-26
+hist: A 2026-06-04 Preliminary Design Review; B 2026-10-30 ECR-003; C 2026-12-26 ECR-006
 ## Scope
 This specification covers the network fusion node, the network management centre and the backhaul between sites.
 
@@ -273,8 +273,8 @@ Each unit has a committed rate of {{p:backhaulRate}}. At {{p:aircraftPerUnit}} t
 | Memory load | 50 percent | Track history and logs |
 | Restart to first tracks | 60 seconds | Standby covers the gap |
 
-=== CAIRN-SPC-004 | Requirements Traceability and Verification Matrix | Requirements | D | 2026-12-22
-hist: A 2026-03-12 First issue; B 2026-06-04 Allocated baseline; C 2026-08-27 Product baseline; D 2026-12-22 Results to date
+=== CAIRN-SPC-004 | Requirements Traceability and Verification Matrix | Requirements | E | 2026-12-26
+hist: A 2026-03-12 First issue; B 2026-06-04 Allocated baseline; C 2026-08-27 Product baseline; D 2026-12-22 Results to date; E 2026-12-26 Results with tracker 1.3
 ## Purpose
 This matrix shows where each requirement comes from, what satisfies it, how it is verified and the present result. It is built from the model and the evidence files each time the document set is built.
 

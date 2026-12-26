@@ -1,8 +1,8 @@
 {
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const main = $('#main'), slug = (id) => id.replace(/[^A-Za-z0-9-]/g, '_'), S = { trace: 'SYS-050', doc: 'CAIRN-SPC-001', what: {}, limits: {}, ecr: '', stage: 'needs', agent: 'thread', log: [], filter: { level: '', state: '', q: '' }, base: ['FBL', 'PBL-1'], line: 0 };
-let bySlug = {}, downloads = null;
+const main = $('#main'), slug = (id) => id.replace(/[^A-Za-z0-9-]/g, '_'), S = { map: null, trace: 'SYS-050', doc: 'CAIRN-SPC-001', what: {}, limits: {}, ecr: '', stage: 'needs', agent: 'thread', log: [], filter: { level: '', state: '', q: '' }, base: ['FBL', 'PBL-1'], line: 0 };
+let bySlug = {}, downloads = null, ctl = null;
 const st = (s) => s ? `<span class="st ${esc(s.split(' ')[0])}">${esc(s)}</span>` : '';
 const label = (n) => n.id.replace(/^(test|code):/, '').replace(/^network\./, '');
 const ref = (id) => T.nodes[id] ? `<button class="id" data-go="${esc(id)}" title="${esc(T.nodes[id].title)}">${esc(label(T.nodes[id]))}</button>` : esc(id);
@@ -13,6 +13,77 @@ const table = (head, rows, cls = 'stack') => `<div class="scroll"><table class="
 const chips = (ids) => `<div class="chips">${ids.map((i) => `<button data-go="${esc(i)}" title="${esc(T.nodes[i].title)}">${esc(label(T.nodes[i]))}</button>`).join('')}</div>`;
 const go = (h) => { if (location.hash === '#' + h) route(); else location.hash = h; };
 const open = (id) => { S.trace = id; go('trace-' + slug(id)); };
+
+/* ---------- system map ---------- */
+let play = 0;
+const dname = (d) => T.domains[d], M = S.map = { sel: null, pair: null, dom: null, cited: null, wave: 99, roots: null, title: '' };
+const pickRoots = (id) => { const e = T.changes.ecrs.find((x) => x.id === id); return e ? [id, ...Object.keys(e.params).map((n) => T.byName[n].id)] : [id]; };
+function follow(id) { clearInterval(play); Object.assign(M, { sel: id, pair: null, dom: null, cited: null, answer: null }); M.w = waves(pickRoots(id)); M.wave = matchMedia('(prefers-reduced-motion:reduce)').matches ? 99 : 0; drawMap(); if (M.wave < M.w.list.length - 1) play = setInterval(() => { if (!$('#sys') || ++M.wave >= M.w.list.length - 1) clearInterval(play); if ($('#sys')) drawMap(); }, 750); }
+const clearMap = () => { clearInterval(play); Object.assign(M, { sel: null, pair: null, dom: null, cited: null, answer: null }); drawMap(); };
+function map() {
+  layoutMap(); clearInterval(play);
+  const cross = T.links.filter((l) => T.nodes[l.from].domain !== T.nodes[l.to].domain).length;
+  main.innerHTML = `<div id="mapg"><section><h1 style="font-size:clamp(24px,2.6vw,32px);margin-bottom:8px">${cross} links tie ${MAP.order.length} engineering domains into one system</h1><div id="mapbox"><svg id="sys" viewBox="0 0 ${MAP.W} ${MAP.H}" role="group" aria-label="System map. Choose a domain, a connection or a dot."></svg></div></section><aside class="panel" id="mp" aria-live="polite"></aside></div>`;
+  const s = $('#sys');
+  s.innerHTML = `<g id="ribs">${[...MAP.pairs].reverse().map((p) => { const A = MAP.pos[p.a], B = MAP.pos[p.b]; const a = edgeOf(p.a, (B.cx + MAP.W / 2) / 2, (B.cy + MAP.H / 2) / 2), b = edgeOf(p.b, (A.cx + MAP.W / 2) / 2, (A.cy + MAP.H / 2) / 2); return `<path class="rib" data-pair="${p.k}" d="${curve(a, b)}" stroke-width="${(1 + Math.sqrt(p.ls.length) * 1.15).toFixed(1)}"><title>${esc(dname(p.a))} and ${esc(dname(p.b))}, ${p.ls.length} links</title></path>`; }).join('')}</g><g id="wires" pointer-events="none"></g>
+  <g pointer-events="none"><circle class="hub" cx="${MAP.W / 2}" cy="${MAP.H / 2}" r="150"/><image id="hubi" x="${MAP.W / 2 - 122}" y="${MAP.H / 2 - 152}" width="244" height="244"/><text class="hubt" id="hub1" x="${MAP.W / 2}" y="${MAP.H / 2 + 112}"></text><text class="hubs" id="hub2" x="${MAP.W / 2}" y="${MAP.H / 2 + 133}"></text></g>
+  ${MAP.order.map((d) => { const p = MAP.pos[d]; return `<g class="card" data-dom="${d}" tabindex="0" role="button" aria-label="${esc(dname(d))}, ${p.items.length} items"><rect x="${p.x}" y="${p.y}" width="${MAP.CW}" height="${p.h}" rx="6"/><text x="${p.x + 11}" y="${p.y + 21}">${esc(dname(d))}</text><text class="c" data-c="${d}" x="${p.x + 11}" y="${p.y + 38}"></text></g>`; }).join('')}
+  <g id="dots">${T.list.map((n) => `<circle class="dot ${n.status === 'Fail' ? 'Fail' : ['Planned', 'Partial', 'No verification'].includes(n.status) || (n.status === 'Open') ? 'warn' : ''}" data-dot="${esc(n.id)}" cx="${MAP.dot[n.id][0]}" cy="${MAP.dot[n.id][1]}" r="4.7"><title>${esc(label(n))}, ${esc(n.title)}</title></circle>`).join('')}</g>`;
+  s.onclick = (e) => { const t = e.target, d = t.closest('[data-dot]'), c = t.closest('[data-dom]'), r = t.closest('[data-pair]'); if (d) follow(d.dataset.dot); else if (c) domain(c.dataset.dom); else if (r) pair(r.dataset.pair); else clearMap(); };
+  $$('.card', s).forEach((g) => g.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); domain(g.dataset.dom); } });
+  const mb = $('#mapbox'); mb.scrollLeft = (mb.scrollWidth - mb.clientWidth) / 2;
+  if (M.auto) { const id = M.auto; M.auto = null; follow(id); return; }
+  if (M.sel) M.w = waves(pickRoots(M.sel)); drawMap();
+}
+const domain = (d) => { clearInterval(play); Object.assign(M, { dom: d, sel: null, pair: null, cited: null, answer: null }); drawMap(); };
+const pair = (k) => { clearInterval(play); Object.assign(M, { pair: k, sel: null, dom: null, cited: null, answer: null }); drawMap(); };
+function drawMap() {
+  const s = $('#sys'); if (!s) return;
+  let lit = null, wires = '', title = 'Radar surveillance unit', sub = 'One system, ' + T.list.length + ' connected items', pic = 'unit', wire = (l, c) => `<path class="wire ${c}" d="${curve(MAP.dot[l[0]], MAP.dot[l[1]])}"/>`;
+  if (M.sel) { const n = T.nodes[M.sel], w = M.w; lit = new Set([...w.seen].filter(([, k]) => k <= M.wave).map((x) => x[0])); const last = Math.min(M.wave, w.list.length - 1); wires = [...lit].filter((i) => w.from[i]).map((i) => wire([w.from[i], i], w.seen.get(i) === last && last ? 'new' : '')).join(''); title = n.title.length > 30 ? n.title.slice(0, 28) + '…' : n.title; sub = `${label(n)}, ${dname(n.domain)}`; pic = pictureOf(n.id); }
+  else if (M.cited) { lit = new Set(M.cited); wires = T.links.filter((l) => lit.has(l.from) && lit.has(l.to)).map((l) => wire([l.from, l.to], '')).join(''); sub = `${lit.size} items cited by the AI agent`; }
+  else if (M.pair) { const p = MAP.pairs.find((x) => x.k === M.pair); lit = new Set(p.ls.flatMap((l) => [l.from, l.to])); wires = p.ls.map((l) => wire([l.from, l.to], '')).join(''); title = `${p.ls.length} links`; sub = `${dname(p.a)} and ${dname(p.b)}`; }
+  else if (M.dom) { title = dname(M.dom); sub = `${MAP.pos[M.dom].items.length} items`; }
+  s.classList.toggle('sel', !!lit); $('#wires').innerHTML = wires; $('#hub1').textContent = title; $('#hub2').textContent = sub;
+  const src = `figures/parts/${pic}.png`; if ($('#hubi').getAttribute('href') !== src) $('#hubi').setAttribute('href', src);
+  $$('.dot', s).forEach((d) => { const i = d.dataset.dot; d.classList.toggle('r', !!lit?.has(i)); d.classList.toggle('root', i === M.sel); });
+  $$('.rib', s).forEach((r) => { const k = r.dataset.pair, h = M.pair === k || (M.dom && k.split('|').includes(M.dom)); r.classList.toggle('hot', !!h); r.classList.toggle('dim', !!(lit || M.dom) && !h); });
+  $$('.card', s).forEach((c) => { const d = c.dataset.dom; c.classList.toggle('on', d === M.dom || (M.pair || '').split('|').includes(d) || (M.sel && T.nodes[M.sel].domain === d)); const it = MAP.pos[d].items, k = lit ? it.filter((n) => lit.has(n.id)).length : 0, f = it.filter((n) => n.status === 'Fail').length, t = $('.c', c); t.textContent = M.dom && M.dom !== d ? `${between(M.dom, d)?.ls.length || 0} links` : lit ? `${k} of ${it.length} reached` : `${it.length} items${f ? `, ${f} failed` : ''}`; if (lit && !M.sel) t.textContent = t.textContent.replace('reached', 'shown'); t.classList.toggle('hit', k > 0); });
+  panel();
+}
+function pairRow(p, other) { const max = MAP.pairs[0].ls.length; return `<button class="pair" data-p="${p.k}"><span>${esc(other ? dname(p.a === other ? p.b : p.a) : dname(p.a) + ' and ' + dname(p.b))}</span><span>${p.ls.length}</span><i style="width:${p.ls.length / max * 100}%"></i></button>`; }
+function panel() {
+  const P = $('#mp'), opt = (v, t) => `<option value="${esc(v)}" ${M.sel === v ? 'selected' : ''}>${esc(t)}</option>`, keep = P.scrollTop; let h = '';
+  const picker = `<label class="small" for="mfollow"><b>Follow a change</b></label><select id="mfollow"><option value="">Choose a starting point</option><optgroup label="Change requests">${T.changes.ecrs.map((e) => opt(e.id, `${e.id} ${e.title}`)).join('')}</optgroup><optgroup label="Problem reports">${T.changes.prs.map((e) => opt(e.id, `${e.id} ${e.title}`)).join('')}</optgroup><optgroup label="Parameters">${T.params.map((p) => opt(p.id, p.title)).join('')}</optgroup></select>`;
+  if (M.sel) {
+    const n = T.nodes[M.sel], w = M.w, L = w.list, last = Math.min(M.wave, L.length - 1), ds = uniq([...w.seen].filter(([, k]) => k <= last).map(([i]) => T.nodes[i].domain));
+    h = `<h2 style="margin:16px 0 4px">${esc(n.title)}</h2><p class="small mute">${TYPES[n.type]} ${esc(label(n))}. ${n.value !== undefined ? 'Now ' + esc(withUnit(n.value, n.unit)) + '.' : ''} ${n.status ? st(n.status) : ''}</p><p><b>${L.length < 2 ? 'Nothing depends on this item.' : `Step ${last} of ${L.length - 1}. ${ds.length} of ${MAP.order.length} domains reached.`}</b></p><div class="row"><button id="mback" ${last ? '' : 'disabled'}>Back</button><button id="mnext" ${last < L.length - 1 ? '' : 'disabled'}>Next</button><button id="mplay" ${L.length < 2 ? 'disabled' : ''}>Replay</button></div>
+    ${L.slice(0, last + 1).map((x, i) => i ? `<div class="wave ${i === last ? 'now' : ''}"><h3>Step ${i}, ${x.length} item${x.length > 1 ? 's' : ''}</h3>${chipsMap(x)}</div>` : '').reverse().join('')}<div class="row" style="margin-top:16px"><button id="mtrace">Open its trace</button>${n.type === 'parameter' || n.type === 'change' ? '<button id="mimp">Show the numbers</button>' : ''}</div>`;
+  } else if (M.pair) {
+    const p = MAP.pairs.find((x) => x.k === M.pair), by = {}; for (const l of p.ls) (by[l.type] ||= []).push(l);
+    h = `<h2 style="margin:16px 0 4px">${esc(dname(p.a))} and ${esc(dname(p.b))}</h2><p class="mute">${p.ls.length} links</p>${Object.entries(by).sort((a, b) => /in$/.test(a[0]) - /in$/.test(b[0]) || b[1].length - a[1].length).map(([t, ls]) => `<h3 style="margin-top:14px">${esc(t[0].toUpperCase() + t.slice(1))}, ${ls.length}</h3>${ls.map((l) => `<div class="lnk"><button class="id" data-f="${esc(l.from)}">${esc(label(T.nodes[l.from]))}</button> ${esc(T.nodes[l.from].type === 'part' ? '' : T.nodes[l.from].title)}<br><span class="mute">${esc(t)}</span> <button class="id" data-f="${esc(l.to)}">${esc(label(T.nodes[l.to]))}</button> ${esc(T.nodes[l.to].type === 'part' ? '' : T.nodes[l.to].title)} ${l.suspect ? st('Suspect') : ''}</div>`).join('')}`).join('')}`;
+  } else if (M.dom) {
+    const it = MAP.pos[M.dom].items, by = {}; for (const n of it) (by[n.type] ||= []).push(n);
+    h = `<h2 style="margin:16px 0 8px">${esc(dname(M.dom))}</h2><h3>Connects to</h3>${MAP.pairs.filter((p) => p.a === M.dom || p.b === M.dom).map((p) => pairRow(p, M.dom)).join('')}<h3 style="margin-top:20px">Holds</h3>${Object.entries(by).map(([t, v]) => `<div class="wave"><h3>${plural(t, v.length)}</h3>${chipsMap(v.map((n) => n.id))}</div>`).join('')}`;
+  } else if (M.cited) h = `<h2 style="margin:16px 0 8px">Items the AI agent cited</h2>${chipsMap(M.cited)}`;
+  else h = `<h2 style="margin:20px 0 4px">Strongest connections</h2><p class="small mute">Choose a domain, a line or a dot. Red dots are failures and amber dots are unfinished.</p>${MAP.pairs.slice(0, 9).map((p) => pairRow(p)).join('')}`;
+  const ai = LLM.sample || LLM.local ? `<div class="sec" style="margin-top:22px"><label class="small" for="maq"><b>Ask AI about this view</b></label><form id="mapask"><input id="maq" placeholder="Why are these connected?" value="${esc(M.q || '')}" autocomplete="off"><button class="main" ${ctl ? 'disabled' : ''}>Ask</button></form>${M.answer ? `<div class="msg a" style="margin-top:12px"><div class="who">Thread guide, AI</div>${md(M.answer)}</div>` : ''}</div>` : '';
+  P.innerHTML = picker + (M.sel || M.pair || M.dom || M.cited ? '<button id="mclear" style="margin-top:10px">Show whole system</button>' : '') + (M.answer ? ai + h : h + ai); P.scrollTop = keep;
+  const on = (q, f) => { const b = $(q, P); if (b) b.onclick = f; };
+  $('#mfollow').onchange = (e) => e.target.value ? follow(e.target.value) : clearMap(); on('#mclear', clearMap); on('#mtrace', () => open(M.sel)); on('#mimp', () => { const n = T.nodes[M.sel]; if (n.type === 'change' && n.status !== 'Approved') loadEcr(n.id); else if (n.type === 'parameter') { S.what = { [n.name]: n.value }; S.ecr = ''; } else { go('changes'); return; } go('impact'); });
+  on('#mback', () => { clearInterval(play); M.wave = Math.min(M.wave, M.w.list.length - 1) - 1; drawMap(); }); on('#mnext', () => { clearInterval(play); M.wave++; drawMap(); }); on('#mplay', () => follow(M.sel));
+  $$('[data-p]', P).forEach((b) => b.onclick = () => pair(b.dataset.p)); $$('[data-f]', P).forEach((b) => b.onclick = () => follow(b.dataset.f));
+  const f = $('#mapask'); if (f) { $('#maq').oninput = (e) => M.q = e.target.value; f.onsubmit = (e) => { e.preventDefault(); askMap($('#maq').value.trim()); }; }
+}
+const chipsMap = (ids) => `<div class="chips">${ids.map((i) => `<button data-f="${esc(i)}" title="${esc(T.nodes[i].title)}">${esc(T.nodes[i].name ? T.nodes[i].title : label(T.nodes[i]))}</button>`).join('')}</div>`;
+const citedIn = (s) => uniq(s.match(IDS) || []).filter((i) => T.nodes[i]);
+async function askMap(q) {
+  if (!q || ctl) return; const see = M.sel ? `the change path from ${M.sel} (${T.nodes[M.sel].title})` : M.pair ? `the links between the domains ${M.pair.replace('|', ' and ')}` : M.dom ? `the domain ${M.dom} (${dname(M.dom)})` : 'the whole system map';
+  ctl = new AbortController(); M.answer = 'Thinking.'; panel();
+  try { M.answer = await askAgent('thread', [{ role: 'user', content: `I am looking at ${see} on the system map, which groups items by engineering domain. ${q}` }], { signal: ctl.signal, onStep: () => {}, onText: (t) => { M.answer = t; if ($('#mp')) panel(); } }); const c = citedIn(M.answer); if (c.length && $('#sys')) { ctl = null; Object.assign(M, { cited: c, sel: null, pair: null, dom: null, q: '' }); drawMap(); } }
+  catch (e) { M.answer = e?.code === 'not_granted' ? 'Claude was not allowed for this page.' : 'The answer did not arrive. Try again.'; }
+  ctl = null; if ($('#mp')) panel();
+}
 
 /* ---------- overview ---------- */
 const STAGES = [
@@ -59,13 +130,13 @@ function trace() {
   const res = T.results.filter((r) => r.req === n.id || r.tc === n.id);
   main.innerHTML = `<div class="chain" aria-label="Line from need to evidence">${ln.map((i, k) => (k ? '<i>›</i>' : '') + `<button class="${i === n.id ? 'on' : ''}" data-go="${esc(i)}"><b>${esc(label(T.nodes[i]))}</b>${T.nodes[i].type === 'test' ? 'Automated test' : esc(T.nodes[i].title.slice(0, 46))}</button>`).join('')}</div>
   <div id="graph"><svg aria-hidden="true"></svg>${col(groups(T.in[n.id], 'from'), 'from')}<article id="focus"><span class="mute small">${TYPES[n.type]}</span> <span class="small">${esc(label(n))}</span><h1>${esc(n.title)}</h1>${n.text ? `<p>${linkIds(esc(n.text))}</p>` : ''}<dl>${facts.map((f) => `<dt>${f[0]}</dt><dd>${f[1]}</dd>`).join('')}</dl>
-  <div class="row">${n.type === 'document' ? `<button class="main" id="read">Read document</button>` : ''}${n.type === 'parameter' ? '<button class="main" id="try">Try another value</button>' : ''}${n.type === 'change' ? '<button class="main" id="tryecr">Show its impact</button>' : ''}${src ? `<button id="src">Open source${n.line ? ', line ' + n.line : ''}</button>` : ''}${n.type === 'cad' ? '<button class="main" id="cadb">Open 3D model</button>' : ''}<button id="askb">Ask AI about this</button></div></article>${col(groups(T.out[n.id], 'to'), 'to')}</div>
+  <div class="row">${n.type === 'document' ? `<button class="main" id="read">Read document</button>` : ''}${n.type === 'parameter' ? '<button class="main" id="try">Try another value</button>' : ''}${n.type === 'change' ? '<button class="main" id="tryecr">Show its impact</button>' : ''}${src ? `<button id="src">Open source${n.line ? ', line ' + n.line : ''}</button>` : ''}${n.type === 'cad' ? '<button class="main" id="cadb">Open 3D model</button>' : ''}<button id="onmap">Show on map</button><button id="askb">Ask AI about this</button></div></article>${col(groups(T.out[n.id], 'to'), 'to')}</div>
   <div class="grid half sec"><section>${res.length ? `<h2>Verification results</h2>${table(['Case', 'Requirement', 'Result', 'State', 'Source'], res.map((r) => [ref(r.tc), ref(r.req), esc(r.text), st(r.state), esc(r.source)]))}` : `<h2>Verification results</h2><p class="mute">No result is recorded against this item.</p>`}</section>
   <section><h2>If this item changes</h2>${Object.entries(reach(n.id)).map(([k, v]) => `<h3 style="margin-top:12px">${esc(k)}, ${v.length}</h3>${chips(v)}`).join('') || '<p class="mute">Nothing else depends on it.</p>'}</section></div>`;
   $$('.more').forEach((b) => b.onclick = () => { $$('[hidden]', b.parentNode).forEach((x) => x.hidden = false); b.remove(); wires(); });
   const on = (s, f) => { const b = $(s); if (b) b.onclick = f; };
   on('#read', () => { S.doc = n.id; go('library-' + slug(n.id)); }); on('#src', () => { S.doc = n.file; S.line = n.line || 0; go('library-' + slug(n.file)); }); on('#try', () => { S.what = { [n.name]: n.value }; S.limits = {}; S.ecr = ''; go('impact'); });
-  on('#tryecr', () => { loadEcr(n.id); go('impact'); }); on('#cadb', () => { S.doc = 'cad'; go('library-cad'); }); on('#askb', () => { go('ask'); setTimeout(() => { const b = $('#askq'); if (b) { b.value = `Explain ${label(n)} and why it matters.`; b.focus(); } }, 60); });
+  on('#tryecr', () => { loadEcr(n.id); go('impact'); }); on('#cadb', () => { S.doc = 'cad'; go('library-cad'); }); on('#onmap', () => { M.auto = n.id; go('map'); }); on('#askb', () => { go('ask'); setTimeout(() => { const b = $('#askq'); if (b) { b.value = `Explain ${label(n)} and why it matters.`; b.focus(); } }, 60); });
   wires(); watch.disconnect(); watch.observe($('#graph'));
 }
 function wires() {
@@ -186,7 +257,6 @@ function md(s) {
     if (l.trim()) out.push(/^#+\s/.test(l) ? `<h3>${inl(l.replace(/^#+\s/, ''))}</h3>` : `<p>${inl(l)}</p>`); i++; }
   return out.join('');
 }
-let ctl = null;
 function ask() {
   const A = AGENTS[S.agent], can = LLM.sample || LLM.local;
   main.innerHTML = `<div class="grid two" style="grid-template-columns:minmax(0,.55fr) minmax(0,1.6fr)" id="askg"><section><h1 style="font-size:30px;margin-bottom:12px">Ask the thread</h1>${Object.entries(AGENTS).map(([k, a]) => `<button class="agent" data-agent="${k}" aria-pressed="${k === S.agent}"><b>${a.name}</b><span class="small mute">${a.what}</span></button>`).join('')}<p class="small mute" style="margin-top:12px">These are AI agents. They read the thread and cite it. They cannot approve or change anything, and they can be wrong, so check the cited items.</p>${!LLM.done ? '<p class="small mute">Checking whether Claude is available here.</p>' : !LLM.sample ? `<details class="zone" ${can ? '' : 'open'}><summary>Model server</summary><p class="small" style="margin-top:8px">Claude is not available in this view. When you host the console yourself, connect any OpenAI-compatible server, such as a local Ollama.</p><label class="small" for="lurl">Address</label><input id="lurl" value="${esc(LLM.local?.url || 'http://localhost:11434/v1')}"><label class="small" for="lmodel">Model</label><input id="lmodel" value="${esc(LLM.local?.model || '')}" placeholder="Name of an installed model"><button id="luse" class="main" style="margin-top:10px">Connect</button></details>` : ''}</section>
@@ -197,23 +267,24 @@ function ask() {
   const lu = $('#luse'); if (lu) lu.onclick = () => { const m = $('#lmodel').value.trim(); if (m) { LLM.local = { url: $('#lurl').value.trim(), model: m }; ask(); } else $('#lmodel').focus(); };
   drawLog();
 }
-function drawLog() { const g = $('#log'); if (!g) return; g.innerHTML = S.log.map((m) => m.role === 'user' ? `<div class="msg u">${esc(m.content)}</div>` : `<div class="msg a"><div class="who">${esc(m.agent)}, AI</div>${m.steps?.length ? `<p class="steps">Looked up: ${m.steps.map(esc).join('; ')}</p>` : ''}${m.content ? md(m.content) : m.err ? '' : '<p class="mute">Thinking.</p>'}${m.err ? `<p style="color:var(--fail)">${esc(m.err)}</p>` : ''}</div>`).join('') || '<p class="mute">Choose an agent, then ask a question or pick one below.</p>'; const b = !!ctl; $('#send').disabled = b || !(LLM.sample || LLM.local); $('#stop').hidden = !b; }
+function drawLog() { const g = $('#log'); if (!g) return; g.innerHTML = S.log.map((m, k) => m.role === 'user' ? `<div class="msg u">${esc(m.content)}</div>` : `<div class="msg a"><div class="who">${esc(m.agent)}, AI</div>${m.steps?.length ? `<p class="steps">Looked up: ${m.steps.map(esc).join('; ')}</p>` : ''}${m.content ? md(m.content) + (!m.live && citedIn(m.content).length ? `<button data-cite="${k}">Show cited items on map</button>` : '') : m.err ? '' : '<p class="mute">Thinking.</p>'}${m.err ? `<p style="color:var(--fail)">${esc(m.err)}</p>` : ''}</div>`).join('') || '<p class="mute">Choose an agent, then ask a question or pick one below.</p>'; $$('[data-cite]', g).forEach((x) => x.onclick = () => { Object.assign(M, { cited: citedIn(S.log[x.dataset.cite].content), sel: null, pair: null, dom: null, answer: null }); go('map'); }); const b = !!ctl; $('#send').disabled = b || !(LLM.sample || LLM.local); $('#stop').hidden = !b; }
 async function send(q) {
   q = q.trim(); if (!q || ctl) return; if (!(LLM.sample || LLM.local)) { drawLog(); return; }
-  const a = { role: 'assistant', agent: AGENTS[S.agent].name, content: '', steps: [] }, turns = [...S.log.filter((m) => m.content && !m.err).slice(-8).map((m) => ({ role: m.role, content: m.content })), { role: 'user', content: q }];
+  const a = { role: 'assistant', agent: AGENTS[S.agent].name, content: '', steps: [], live: true }, turns = [...S.log.filter((m) => m.content && !m.err).slice(-8).map((m) => ({ role: m.role, content: m.content })), { role: 'user', content: q }];
   while (turns[0].role !== 'user') turns.shift();
   S.log.push({ role: 'user', content: q }, a); ctl = new AbortController(); $('#askq').value = ''; $('#tryq').hidden = true; drawLog(); $('#log').lastElementChild.scrollIntoView({ block: 'nearest' });
   try { a.content = await askAgent(S.agent, turns, { signal: ctl.signal, onText: (t) => { a.content = t; drawLog(); }, onStep: (s) => { a.steps.push(s); drawLog(); } }); }
   catch (e) { const M = { cancelled: 'Stopped.', not_granted: 'Claude was not allowed for this page. Reload to be asked again.', rate_limited: 'The usage limit was reached. Try again later.', session_expired: 'Sign in again to ask Claude.', refused: 'Claude declined this question.' }; a.err = M[e?.code] || (e?.name === 'AbortError' ? 'Stopped.' : e?.code === 'server' || e?.code === 'rounds' ? e.message : 'The answer did not arrive. Try again.'); if (e?.code === 'refused') a.content = ''; else a.content = e?.text ?? a.content; }
-  ctl = null; drawLog();
+  a.live = false; ctl = null; drawLog();
 }
 
 /* ---------- frame ---------- */
-const VIEWS = { overview, trace, impact, requirements, library, changes, ask };
+const VIEWS = { map, overview, trace, impact, requirements, library, changes, ask };
 function route() {
   if (!T.documents) return;                       // still loading; boot calls route when the data is in
-  const h = location.hash.slice(1), v = Object.keys(VIEWS).find((k) => h === k || h.startsWith(k + '-')) || 'overview', id = bySlug[h.slice(v.length + 1)];
+  const h = location.hash.slice(1), v = Object.keys(VIEWS).find((k) => h === k || h.startsWith(k + '-')) || 'map', id = bySlug[h.slice(v.length + 1)];
   if (id && v === 'trace') S.trace = id; if (id && v === 'library') S.doc = id;
+  if (id && v === 'map') { M.sel = id; M.pair = M.dom = M.cited = null; M.wave = 99; } clearInterval(play);
   stopCad(); stopCad = () => {}; $$('#nav a').forEach((a) => { if (a.getAttribute('href') === '#' + v) { a.setAttribute('aria-current', 'page'); a.parentNode.scrollLeft = a.offsetLeft - a.parentNode.offsetLeft - 60; } else a.removeAttribute('aria-current'); });
   VIEWS[v](); scrollTo(0, 0); if (S.line && v === 'library') $('#hl')?.scrollIntoView({ block: 'center' });
 }
@@ -226,7 +297,7 @@ $('#find').onsubmit = (e) => { e.preventDefault(); const f = $('[data-hit]', hit
 addEventListener('hashchange', route);
 const hot = window.claude?.hot; const snap = () => hot?.snapshot?.(() => ({ what: S.what, limits: S.limits, ecr: S.ecr, title: S.title, why: S.why, agent: S.agent, log: S.log.filter((m) => m.content), filter: S.filter, base: S.base })); document.addEventListener('input', snap); document.addEventListener('click', snap);
 const boot = (d) => { Object.assign(S, d || {});
-  let k = 0; loadThread(() => $('#load').textContent = `${++k} of 4 files`).then(() => { for (const i of [...Object.keys(T.nodes), ...Object.keys(T.files), 'cad', 'drawing']) bySlug[slug(i)] = i; route(); LLM.ready.then(() => { if (/^#ask/.test(location.hash)) route(); }); }).catch((e) => { main.innerHTML = `<p class="wait">The thread could not load. ${esc(e.message)}. Reload the page to try again.</p>`; });
+  let k = 0; loadThread(() => $('#load').textContent = `${++k} of 4 files`).then(() => { for (const i of [...Object.keys(T.nodes), ...Object.keys(T.files), 'cad', 'drawing']) bySlug[slug(i)] = i; route(); LLM.ready.then(() => { if (/^#ask/.test(location.hash)) route(); else if ($('#mp')) panel(); }); }).catch((e) => { main.innerHTML = `<p class="wait">The thread could not load. ${esc(e.message)}. Reload the page to try again.</p>`; });
   (async () => { try { downloads = window.claude ? await window.claude.use('downloads') : null; } catch { downloads = null; } if (downloads && /^#(library|impact)/.test(location.hash)) route(); })(); };
 hot?.ready ? hot.ready(boot) : boot(hot?.data);
 window.__S = S; window.__open = open;

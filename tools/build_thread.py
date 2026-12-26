@@ -61,7 +61,7 @@ NET = {("TC-NET-01", "SYS-050"): (f'{S("steady", "rms_m"):.1f} m RMS, limit 50 m
        ("TC-NET-02", "SYS-060"): (f'{S("manoeuvre", "rms_m"):.1f} m RMS, limit 100 m', S("manoeuvre", "rms_m") <= 100),
        ("TC-NET-02", "SYS-070"): (f'{S("manoeuvre", "speed_rms_ms"):.1f} m/s RMS, limit 20 m/s', S("manoeuvre", "speed_rms_ms") <= 20),
        ("TC-NET-03", "SYS-100"): (f'{S("unit_loss", "rms_m"):.1f} m RMS and {S("unit_loss", "continuity"):.1%} continuity with one unit out', steady_ok("unit_loss")),
-       ("TC-NET-04", "SYS-140"): (f'Two units {S("two_units", "rms_m"):.1f} m, three units {S("three_units", "rms_m"):.1f} m. Networks above four units not run', "Partial" if steady_ok("two_units") and steady_ok("three_units") else False),
+       ("TC-NET-04", "SYS-140"): (f'Two units {S("two_units", "rms_m"):.1f} m, three units {S("three_units", "rms_m"):.1f} m, twelve units {S("twelve_units", "rms_m"):.1f} m, limit 50 m', all(steady_ok(k) for k in ("two_units", "three_units", "twelve_units"))),
        ("TC-NET-05", "SYS-040"): (f'{V["scanTime"]:.1f} s for each rotation as simulated, limit 5 s', V["scanTime"] <= 5)}
 hw = {(r["tc"], x[0]): (r, x) for r in HWR for x in r["results"]}
 for t, rs in VER.items():
@@ -165,7 +165,7 @@ def token(m0):
     if k == "ev120": n, f = a.split("."); return f"{SCN[n][f] * 1.2:.1f}"
     if k == "scenarios":
         use(["TC-NET-01", "TC-NET-02", "TC-NET-03", "TC-NET-04"])
-        L = {"steady": "Four units, steady", "manoeuvre": "Four units, hard turns", "unit_loss": "One unit lost at 300 s", "three_units": "Three units", "two_units": "Two units", "steady_v1_0_no_registration": "Four units, registration off (version 1.0 behaviour)", "ecr005_15rpm_manoeuvre": "Hard turns at 15 rpm (ECR-005)"}
+        L = {"steady": "Four units, steady", "manoeuvre": "Four units, hard turns", "unit_loss": "One unit lost at 300 s", "three_units": "Three units", "two_units": "Two units", "twelve_units": "Twelve units, wider area", "manoeuvre_v1_2_two_models": "Hard turns, version 1.2 filter", "steady_v1_0_no_registration": "Four units, registration off (version 1.0 behaviour)", "ecr005_15rpm_manoeuvre": "Hard turns at 15 rpm, version 1.2 filter (ECR-005)"}
         return tbl(["Scenario", "Position RMS, m", "Worst run, m", "Speed RMS, m/s", "Continuity", "Number changes"], [[t, f'{SCN[n]["rms_m"]:.1f}', f'{SCN[n]["rms_worst_run_m"]:.1f}', f'{SCN[n]["speed_rms_ms"]:.1f}', f'{SCN[n]["continuity"]:.2%}', SCN[n]["id_changes"]] for n, t in L.items()])
     if k == "simval":
         use(["TC-INS-02", "TC-NET-01", "code:netsim.py"])
@@ -196,6 +196,8 @@ def token(m0):
         from cairn import asterix as x
         b = x.encode_048([x.Plot(25, 11, 43200.5, 42.25, 181.25, 5, 0o1200, 350.25, 0xABCDEF)]) if k == "hex048" else x.encode_062([x.SystemTrack(25, 1, 4711, 100.0, -51234.5, 80000.0, -210.25, 33.5, 240.0)])
         return "\n```\n" + b.hex(" ").upper() + f"\n```\n\nLength {len(b)} octets."
+    if k == "domains":
+        return tbl(["Domain", "Owns"], [["Operations", "Needs, use cases and the concept of operations"], ["Systems engineering", "System requirements, architecture and engineering plans"], ["Radar and RF", "Antennas, transmitter, receiver, secondary radar and time"], ["Mechanical", "Trailer, mast, pedestal, drive, shelter, mass and CAD"], ["Power and thermal", "Generator, battery, electrical loads and cooling"], ["Reliability and support", "Failure rates, availability, maintenance and spares"], ["Safety and security", "Hazards, exposure limits and cybersecurity"], ["Test and evaluation", "Verification cases, procedures, automated tests and reports"], ["Analysis and simulation", "The network simulator, its accreditation and system studies"], ["Software and networks", "Software requirements, designs, code, interfaces and data links"], ["Program and change", "Baselines, change requests, problems and risks"]])
     if k == "verdict": use([a]); return VD[a]
     if k == "statussummary":
         L = [("System", "SYS"), ("Hardware", "HW"), ("Software", "SW")]; st = ["Pass", "Partial", "Fail", "Planned", "No verification"]
@@ -307,7 +309,7 @@ for i, r in risk.items():
     for x in dict.fromkeys(r["refs"]):
         if x in N and N[x]["type"] != "document": link(i, x, "concerns")
 for i, p in cadp.items(): link(p, i, "built as")
-for k in ("rotationRate", "ssrRangeSigma", "ssrAzimuthSigma", "ssrInstrumentedRange", "unitCount", "unitSpacing", "trackCoastLimit", "softwareRegistration"):
+for k in ("rotationRate", "ssrRangeSigma", "ssrAzimuthSigma", "ssrInstrumentedRange", "unitCount", "unitSpacing", "trackCoastLimit", "softwareRegistration", "trackerTurnModel"):
     for t in [t for t in TC if TC[t]["kind"] == "network"]: link(P[k]["id"], t, "input to")
 geom = {"antennaWidth": ["CRN-1100"], "antennaHeight": ["CRN-1100"], "antennaCentreHeight": ["CRN-1040"], "outriggerHalfSpan": ["CRN-1030"]}
 import importlib.util
@@ -342,6 +344,39 @@ for i, u in uses.items():
 for i, u in lists.items():
     for x in u - uses[i]: link(x, i, "listed in")
 
+# --- engineering domains -------------------------------------------------
+DOMAINS = {"ops": "Operations", "se": "Systems engineering", "rf": "Radar and RF", "mech": "Mechanical", "pwr": "Power and thermal", "rel": "Reliability and support",
+           "saf": "Safety and security", "te": "Test and evaluation", "ms": "Analysis and simulation", "sw": "Software and networks", "cm": "Program and change"}
+HWD = {"rf": "010 020 060 070 080 130 140 150 160", "mech": "030 040 050 100 110 120 200 210 220 230", "pwr": "090 170 180 190"}
+PARTD = {"rf": "psr ssr adsb transmitter timeUnit", "mech": "pedestal trailer shelter", "pwr": "power cooling", "sw": "processor control nfn tracker registration gateway nmc monitor backhaul", "ms": "netsim", "se": "network rsu"}
+DOCD = {"se": "SPC-001 SPC-002 SPC-003 ARC-001 ICD-003 PLN-001 PLN-003", "rf": "HDD-001 HDD-004 ANA-001", "mech": "HDD-002 HDD-003 ANA-003 ANA-004", "pwr": "ANA-005 ANA-006",
+        "rel": "PLN-005 ANA-007 SAF-002", "saf": "SAF-001 SEC-001", "te": "SPC-004 VER-001 TPR-001 TRP-001 TPR-002 TRP-002 TPR-003 TRP-003", "ms": "ANA-002 ANA-008 ANA-009 MSV-001 MSV-002 MSV-003 MSV-004",
+        "sw": "SDP-001 SRS-001 SRS-002 SDD-001 SDD-002 IDD-001 SVD-001 ICD-001 ICD-002", "cm": "PLN-002 PLN-004"}
+VALD = [("rel", "[mM]tb|DownTime|Availability"), ("saf", "fence|exposure"), ("mech", "Mass|mass|antenna(Width|Height|Centre|Drag)|yaw|Wind|wind|bearing|drive|outrigger|overturning|stability|rotationRate|setup"),
+        ("pwr", "Power$|generator|battery|solar|cooling|ambient|module|Load$|powerMargin|heat|junction|transmitterEfficiency"), ("sw", "sector|Delay|aircraftPer|bytes|backhaul|clock|holdover|track|software|Latency"),
+        ("rf", "psr|ssr|rcs|Rcs|detection|transponder|dwell|scanTime|averageRf|crossRange"), ("se", "unit(Count|Spacing)|dualCoverage")]
+back = lambda table: {x: d for d, xs in table.items() for x in xs.split()}
+HWB, PARTB, DOCB = back(HWD), back(PARTD), back(DOCD)
+
+
+def domain(n):
+    i, t = n["id"], n["type"]
+    if t in ("need", "usecase") or i.startswith("CAIRN-CON"): return "ops"
+    if t == "requirement": return "se" if i.startswith("SYS") else HWB[i[3:]] if i.startswith("HW") else "ms" if "SIM" in i else "sw"
+    if t == "part": return PARTB[i.split(".")[-1]]
+    if t in ("parameter", "measure"):
+        if n["name"] in ("averageRfPower", "psrPeakPower"): return "rf"
+        if n["name"] in ("transponderPower",): return "rf"
+        if n["name"].startswith("backhaul"): return "sw"
+        return next((d for d, r in VALD if re.search(r, n["name"])), None) or sys.exit(f"no domain for {n['name']}")
+    if t == "document": return DOCB[i[6:]]
+    if t in ("case", "test"): return "te"
+    if t == "code": return "ms" if "netsim" in i else "sw"
+    return {"cad": "mech", "hazard": "saf"}.get(t, "cm")
+
+
+for n in N.values(): n["domain"] = domain(n)
+
 # --- audit ---------------------------------------------------------------
 deg = defaultdict(int)
 for l in L: deg[l["from"]] += 1; deg[l["to"]] += 1
@@ -358,7 +393,7 @@ for d in DOCS.values():
     d["html"] = markdown.markdown(d["md"], extensions=["tables", "fenced_code"])
 W = ROOT / "web/data"
 W.mkdir(parents=True, exist_ok=True)
-json.dump({"nodes": list(N.values()), "links": L, "results": RES, "changes": CHG, "audit": audit, "scenarios": SCN, "simulation": SIM,
+json.dump({"domains": DOMAINS, "nodes": list(N.values()), "links": L, "results": RES, "changes": CHG, "audit": audit, "scenarios": SCN, "simulation": SIM,
            "requirement_order": list(REQ), "documents": [{k: d[k] for k in ("id", "title", "phase", "rev", "date", "hist")} for d in DOCS.values()]}, open(W / "thread.json", "w"), ensure_ascii=False, separators=(",", ":"))
 json.dump({i: d["html"] for i, d in DOCS.items()}, open(W / "documents.json", "w"), ensure_ascii=False)
 json.dump({i: d["md"] for i, d in DOCS.items()}, open(W / "text.json", "w"), ensure_ascii=False)
@@ -369,4 +404,4 @@ json.dump(files, open(W / "files.json", "w"), ensure_ascii=False)
 json.dump([{k: d[k] for k in ("id", "title", "phase", "rev", "date", "hist", "md")} for d in DOCS.values()], open(ROOT / "data/documents_resolved.json", "w"), ensure_ascii=False)
 if __name__ == "__main__":
     from collections import Counter
-    print(Counter(n["type"] for n in N.values())); print(json.dumps(audit, indent=1)); print(len(DOCS), "documents", sum(len(re.sub(r"\|[-|]+\|", "", d["md"]).split()) for d in DOCS.values()), "words")
+    print(Counter(n["type"] for n in N.values())); print(json.dumps(audit)); print(Counter(n["domain"] for n in N.values()), sum(N[l["from"]]["domain"] != N[l["to"]]["domain"] for l in L), "links cross domains"); print(len(DOCS), "documents", sum(len(re.sub(r"\|[-|]+\|", "", d["md"]).split()) for d in DOCS.values()), "words")

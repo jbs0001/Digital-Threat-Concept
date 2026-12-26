@@ -302,8 +302,8 @@ package CAIRN_Requirements {
             @Control { rev = "A"; method = "T"; }
         }
         requirement <'SW-NFT-040'> imm {
-            doc /* The tracker shall estimate motion with an interacting multiple model filter that has a steady flight model and a manoeuvre model. */
-            @Control { rev = "A"; method = "T"; }
+            doc /* The tracker shall estimate motion with an interacting multiple model filter that has a steady flight model, a manoeuvre model and a coordinated turn model that estimates turn rate. */
+            @Control { rev = "B"; method = "T"; }
         }
         requirement <'SW-NFT-050'> filterConsistency {
             doc /* The normalised estimation error of the filter shall stay within the 95 percent chi-square bounds for steady flight. */

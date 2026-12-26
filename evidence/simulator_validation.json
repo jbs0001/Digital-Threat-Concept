@@ -53,7 +53,7 @@
   "id": "SV-06",
   "what": "Error grows when azimuth bias is added and registration is off",
   "reference": "Expected direction of effect",
-  "simulator": 7.98,
+  "simulator": 9.38,
   "expected": "above 2",
   "tolerance": "",
   "unit": "ratio",

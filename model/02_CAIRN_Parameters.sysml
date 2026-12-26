@@ -328,6 +328,10 @@ package CAIRN_Parameters {
             doc /* FCC general population limit for average power density above 1.5 GHz. */
             @Parameter { id = "P-080"; unit = "W/m2"; }
         }
+        attribute trackerTurnModel : Real = 1.0 {
+            doc /* Coordinated turn model enabled in the fusion tracker (1 yes, 0 no). */
+            @Parameter { id = "P-081"; unit = "1"; }
+        }
     }
 
     part def PerformanceAnalysis :> DesignParameters {

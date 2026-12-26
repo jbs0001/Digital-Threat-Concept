@@ -81,17 +81,32 @@ def test_three_plots_outside_window_do_not_confirm():
     assert nft.output(30) == []
 
 
-@req("SW-NFT-040")
-def test_manoeuvre_model_takes_over_in_turn():
+def turning_filter(rate_deg, n=40):
     f = Imm(np.array([0., 0.]), np.eye(2) * 900, 0)
-    x, h = np.zeros(2), 0.0
-    for k in range(1, 40):
-        h += 0 if k < 20 else np.radians(3) * 4.8
-        x = x + 200 * 4.8 * np.array([np.cos(h), np.sin(h)])
+    x, h, steady = np.zeros(2), 0.0, None
+    for k in range(1, n):
+        for _ in range(48):                                   # fine steps, so the path is a true arc
+            h += np.radians(rate_deg) * 0.1 if k >= 20 else 0
+            x = x + 200 * 0.1 * np.array([np.cos(h), np.sin(h)])
         f.update(x, np.eye(2) * 900, k * 4.8)
         if k == 19:
-            steady = f.mu[1]
-    assert steady < 0.3 and f.mu[1] > 0.7
+            steady = f.mu.copy()
+    return f, steady, h
+
+
+@req("SW-NFT-040")
+def test_turn_model_takes_over_in_turn():
+    f, steady, _ = turning_filter(3.0)
+    assert steady[0] > 0.7 and f.mu[2] > 0.7
+
+
+@req("SW-NFT-040")
+@pytest.mark.parametrize("rate", [-3.0, 1.5, 3.0])
+def test_turn_rate_and_velocity_are_estimated(rate):
+    f, _, h = turning_filter(rate)
+    x, _ = f.combine(f.xs, f.Ps, f.mu)
+    assert abs(np.degrees(x[4]) - rate) < 0.4
+    assert np.hypot(x[1] - 200 * np.cos(h), x[3] - 200 * np.sin(h)) < 8
 
 
 @req("SW-NFT-050")
@@ -104,7 +119,7 @@ def test_filter_consistency_in_steady_flight():
             x = x + v * 4.8
             z = x + g.normal(0, 60, 2)
             if f is None:
-                f = Imm(z, np.eye(2) * 3600, k * 4.8, q=(0.05, 60.0))
+                f = Imm(z, np.eye(2) * 3600, k * 4.8, q=(0.05, 60.0, 0.5))
             else:
                 f.update(z, np.eye(2) * 3600, k * 4.8)
         s, P = f.combine(f.xs, f.Ps, f.mu)

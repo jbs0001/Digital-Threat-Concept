@@ -18,6 +18,17 @@ The record covers the engineering V from stakeholder needs to accreditation. One
 | `tools/` | Builds, checks and the change script |
 | `web/` | The console |
 
+## Views in the console
+
+| View | Question it answers |
+|---|---|
+| System map | How do the engineering domains connect, and how does a change travel between them? |
+| Overview | Where does each item sit on the engineering V, and what needs a decision? |
+| Trace | What does this one item come from and lead to? |
+| Impact | What happens to every margin and verdict if this value changes? |
+| Requirements, Library, Changes | What is the evidence, what do the documents say, and what changed between baselines? |
+| Ask AI | Four labelled agents that read the thread and cite it |
+
 ## Run the console
 
 ```
@@ -54,10 +65,9 @@ Some gaps were placed on purpose so that the thread has something to find. Other
 
 | Finding | Origin |
 |---|---|
-| Speed error in hard turns fails SYS-070 | Real result of the simulation |
+| Speed error in hard turns failed SYS-070 (PR-003, fixed by ECR-006) | Real failure and real fix. Speed error went from about 28 to 15 m/s |
 | A late plot could start a false track (PR-004, fixed) | Real defect found by a test |
-| 15 rpm breaks the power reserve and does not fix the speed error | Real result of the model and the simulation |
-| SYS-140 is proven only up to four units | Real limit of the simulator |
+| 15 rpm breaks the power reserve and would not have fixed the speed error | Real result of the model and the simulation |
 | De-icing breaks the mass limit (ECR-004) | Placed |
 | Support plan written against old mass limits | Placed |
 | Session lock has no code and no test | Placed |

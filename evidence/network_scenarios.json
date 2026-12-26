@@ -25,29 +25,177 @@
    "inputs": {},
    "runs": 8,
    "samples": 12633,
-   "rms_m": 31.437342118974133,
-   "rms_worst_run_m": 33.594123992831115,
-   "p95_m": 60.74877455086079,
-   "speed_rms_ms": 6.903472306959438,
+   "rms_m": 28.85870709544165,
+   "rms_worst_run_m": 29.648573096741835,
+   "p95_m": 54.29290590750131,
+   "speed_rms_ms": 5.88396548887074,
    "continuity": 1.0,
    "false_tracks_per_update": 0.0,
    "id_changes": 0,
    "worst_az_bias_error_deg": 0.004470895224836319,
    "worst_rng_bias_error_m": 2.692023253411506,
    "rms_by_run": [
-    30.56,
-    30.94,
-    31.5,
-    31.11,
-    32.45,
-    33.59,
-    30.7,
-    31.3
+    28.78,
+    28.26,
+    29.21,
+    28.79,
+    29.34,
+    29.65,
+    28.18,
+    28.96
    ]
   },
   "manoeuvre": {
    "inputs": {
     "manoeuvre": true
+   },
+   "runs": 8,
+   "samples": 18127,
+   "rms_m": 46.49508942289206,
+   "rms_worst_run_m": 48.683787131209485,
+   "p95_m": 90.48198148341501,
+   "speed_rms_ms": 15.34039384483618,
+   "continuity": 0.9996526492767254,
+   "false_tracks_per_update": 0.0,
+   "id_changes": 4,
+   "worst_az_bias_error_deg": 0.004380873929975923,
+   "worst_rng_bias_error_m": 1.6364118778185457,
+   "rms_by_run": [
+    47.87,
+    45.55,
+    44.83,
+    47.93,
+    43.09,
+    45.58,
+    48.34,
+    48.68
+   ]
+  },
+  "unit_loss": {
+   "inputs": {
+    "outage": [
+     1,
+     300,
+     600
+    ]
+   },
+   "runs": 8,
+   "samples": 12633,
+   "rms_m": 32.913418952459146,
+   "rms_worst_run_m": 35.66522710212711,
+   "p95_m": 61.967459503134556,
+   "speed_rms_ms": 6.266615210578541,
+   "continuity": 1.0,
+   "false_tracks_per_update": 0.0,
+   "id_changes": 0,
+   "worst_az_bias_error_deg": 0.0039981713288755605,
+   "worst_rng_bias_error_m": 2.4255739901791173,
+   "rms_by_run": [
+    31.9,
+    31.98,
+    33.71,
+    33.47,
+    32.94,
+    35.67,
+    31.27,
+    33.51
+   ]
+  },
+  "two_units": {
+   "inputs": {
+    "units": 2
+   },
+   "runs": 8,
+   "samples": 12633,
+   "rms_m": 43.47431666177251,
+   "rms_worst_run_m": 47.52222754859662,
+   "p95_m": 82.84786830409017,
+   "speed_rms_ms": 7.298274514062841,
+   "continuity": 1.0,
+   "false_tracks_per_update": 0.0,
+   "id_changes": 0,
+   "worst_az_bias_error_deg": 0.002782545575238049,
+   "worst_rng_bias_error_m": 1.7643136983810024,
+   "rms_by_run": [
+    41.7,
+    42.99,
+    45.82,
+    41.46,
+    44.21,
+    47.52,
+    41.88,
+    42.9
+   ]
+  },
+  "three_units": {
+   "inputs": {
+    "units": 3
+   },
+   "runs": 8,
+   "samples": 12633,
+   "rms_m": 34.37424708078465,
+   "rms_worst_run_m": 39.24729118964103,
+   "p95_m": 64.65465713799014,
+   "speed_rms_ms": 6.44757240660665,
+   "continuity": 1.0,
+   "false_tracks_per_update": 0.0,
+   "id_changes": 0,
+   "worst_az_bias_error_deg": 0.005031136195237429,
+   "worst_rng_bias_error_m": 2.0765266161143145,
+   "rms_by_run": [
+    31.67,
+    32.64,
+    35.63,
+    33.71,
+    35.52,
+    39.25,
+    32.17,
+    35.81
+   ]
+  },
+  "twelve_units": {
+   "inputs": {
+    "units": 12,
+    "n_ac": 90,
+    "area_nm": 90.0
+   },
+   "runs": 8,
+   "samples": 34610,
+   "rms_m": 21.62825263210605,
+   "rms_worst_run_m": 22.82966241664731,
+   "p95_m": 39.56271384180093,
+   "speed_rms_ms": 5.407518184200505,
+   "continuity": 1.0,
+   "false_tracks_per_update": 0.015410958904109588,
+   "id_changes": 0,
+   "worst_az_bias_error_deg": 0.00562387930753433,
+   "worst_rng_bias_error_m": 3.071335788441907,
+   "rms_by_run": [
+    21.43,
+    21.8,
+    22.83,
+    21.68,
+    21.89,
+    21.87,
+    20.19,
+    21.28
+   ]
+  },
+  "manoeuvre_v1_2_two_models": {
+   "inputs": {
+    "manoeuvre": true,
+    "tracker": {
+     "imm": {
+      "q": [
+       0.05,
+       60.0
+      ],
+      "sojourn": [
+       120.0,
+       40.0
+      ]
+     }
+    }
    },
    "runs": 8,
    "samples": 18127,
@@ -71,91 +219,21 @@
     78.32
    ]
   },
-  "unit_loss": {
-   "inputs": {
-    "outage": [
-     1,
-     300,
-     600
-    ]
-   },
-   "runs": 8,
-   "samples": 12633,
-   "rms_m": 35.983333894476154,
-   "rms_worst_run_m": 37.40184816287151,
-   "p95_m": 69.6821767731881,
-   "speed_rms_ms": 7.358046079026298,
-   "continuity": 1.0,
-   "false_tracks_per_update": 0.0,
-   "id_changes": 0,
-   "worst_az_bias_error_deg": 0.0039981713288755605,
-   "worst_rng_bias_error_m": 2.4255739901791173,
-   "rms_by_run": [
-    34.73,
-    35.44,
-    36.85,
-    37.4,
-    36.38,
-    37.11,
-    34.25,
-    36.65
-   ]
-  },
-  "two_units": {
-   "inputs": {
-    "units": 2
-   },
-   "runs": 8,
-   "samples": 12633,
-   "rms_m": 47.123307577725036,
-   "rms_worst_run_m": 52.508002328375774,
-   "p95_m": 91.58698028241977,
-   "speed_rms_ms": 8.33787934108679,
-   "continuity": 0.9998026315789473,
-   "false_tracks_per_update": 0.0,
-   "id_changes": 1,
-   "worst_az_bias_error_deg": 0.002782545575238049,
-   "worst_rng_bias_error_m": 1.7643136983810024,
-   "rms_by_run": [
-    45.05,
-    46.67,
-    47.75,
-    45.03,
-    48.47,
-    52.51,
-    45.24,
-    47.28
-   ]
-  },
-  "three_units": {
-   "inputs": {
-    "units": 3
-   },
-   "runs": 8,
-   "samples": 12633,
-   "rms_m": 37.17709054731595,
-   "rms_worst_run_m": 43.16104839508982,
-   "p95_m": 71.35281104280138,
-   "speed_rms_ms": 7.443928467370345,
-   "continuity": 1.0,
-   "false_tracks_per_update": 0.0,
-   "id_changes": 0,
-   "worst_az_bias_error_deg": 0.005031136195237429,
-   "worst_rng_bias_error_m": 2.0765266161143145,
-   "rms_by_run": [
-    34.17,
-    34.56,
-    38.32,
-    36.05,
-    39.6,
-    43.16,
-    34.99,
-    38.13
-   ]
-  },
   "steady_v1_0_no_registration": {
    "inputs": {
-    "registration": false
+    "registration": false,
+    "tracker": {
+     "imm": {
+      "q": [
+       0.05,
+       60.0
+      ],
+      "sojourn": [
+       120.0,
+       40.0
+      ]
+     }
+    }
    },
    "runs": 8,
    "samples": 12633,
@@ -182,7 +260,19 @@
   "ecr005_15rpm_manoeuvre": {
    "inputs": {
     "manoeuvre": true,
-    "rpm": 15.0
+    "rpm": 15.0,
+    "tracker": {
+     "imm": {
+      "q": [
+       0.05,
+       60.0
+      ],
+      "sojourn": [
+       120.0,
+       40.0
+      ]
+     }
+    }
    },
    "runs": 8,
    "samples": 18127,

@@ -16,6 +16,7 @@ from cairn.geo import Frame, lla_to_ecef, polar_to_system, system_to_polar, NM
 
 OUT = ROOT / "evidence"
 SEEDS = range(1, 9)
+OLD = {"imm": {"q": (0.05, 60.0), "sojourn": (120.0, 40.0)}}      # the two-model filter of versions 1.0 to 1.2
 
 
 def software_tests():
@@ -44,8 +45,10 @@ def scenarios(v):
                 tracker={"coast_limit": v["trackCoastLimit"]})
     sc = {"steady": {}, "manoeuvre": {"manoeuvre": True}, "unit_loss": {"outage": (1, 300, 600)},
           "two_units": {"units": 2}, "three_units": {"units": 3},
-          "steady_v1_0_no_registration": {"registration": False},
-          "ecr005_15rpm_manoeuvre": {"manoeuvre": True, "rpm": 15.0}}
+          "twelve_units": {"units": 12, "n_ac": 90, "area_nm": 90.0},
+          "manoeuvre_v1_2_two_models": {"manoeuvre": True, "tracker": OLD},
+          "steady_v1_0_no_registration": {"registration": False, "tracker": OLD},
+          "ecr005_15rpm_manoeuvre": {"manoeuvre": True, "rpm": 15.0, "tracker": OLD}}
     jobs = [(n, {**base, **k, "seed": s}) for n, k in sc.items() for s in SEEDS]
     res = {n: [] for n in sc}
     with ProcessPoolExecutor(2) as ex:
@@ -108,7 +111,7 @@ def validate_simulator(v):
                 xk[a:a + 2] = F @ xk[a:a + 2] + L @ g.normal(size=2)
             zk = xk[[0, 2]] + g.normal(0, sig, 2)
             if f is None:
-                f = Imm(zk, np.eye(2) * sig**2, 0, q=(q, q))
+                f = Imm(zk, np.eye(2) * sig**2, 0, q=(q, q), w0=0.0)
             else:
                 f.update(zk, np.eye(2) * sig**2, i * dt)
         est, _ = f.combine(f.xs, f.Ps, f.mu)

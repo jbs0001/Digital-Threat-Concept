@@ -1,5 +1,5 @@
 {
- "version": "1.2.0",
+ "version": "1.3.0",
  "tests": [
   {
    "name": "test_all_units_place_aircraft_at_same_point",
@@ -29,7 +29,7 @@
    ],
    "cases": 1,
    "failed": 0,
-   "time_s": 0.006
+   "time_s": 0.009
   },
   {
    "name": "test_far_plot_starts_new_track",
@@ -62,14 +62,24 @@
    "time_s": 0.001
   },
   {
-   "name": "test_manoeuvre_model_takes_over_in_turn",
+   "name": "test_turn_model_takes_over_in_turn",
    "file": "test_fusion.py",
    "reqs": [
     "SW-NFT-040"
    ],
    "cases": 1,
    "failed": 0,
-   "time_s": 0.003
+   "time_s": 0.007
+  },
+  {
+   "name": "test_turn_rate_and_velocity_are_estimated",
+   "file": "test_fusion.py",
+   "reqs": [
+    "SW-NFT-040"
+   ],
+   "cases": 3,
+   "failed": 0,
+   "time_s": 0.021
   },
   {
    "name": "test_filter_consistency_in_steady_flight",
@@ -79,7 +89,7 @@
    ],
    "cases": 1,
    "failed": 0,
-   "time_s": 0.155
+   "time_s": 0.28
   },
   {
    "name": "test_bias_estimate_converges_with_outliers",
@@ -90,7 +100,7 @@
    ],
    "cases": 1,
    "failed": 0,
-   "time_s": 0.008
+   "time_s": 0.009
   },
   {
    "name": "test_bias_handles_north_crossing",
@@ -100,7 +110,7 @@
    ],
    "cases": 1,
    "failed": 0,
-   "time_s": 0.001
+   "time_s": 0.002
   },
   {
    "name": "test_coasted_track_is_marked_then_deleted",
@@ -110,7 +120,7 @@
    ],
    "cases": 1,
    "failed": 0,
-   "time_s": 0.001
+   "time_s": 0.002
   },
   {
    "name": "test_late_plot_is_counted_and_ignored",
@@ -120,7 +130,7 @@
    ],
    "cases": 1,
    "failed": 0,
-   "time_s": 0.001
+   "time_s": 0.002
   },
   {
    "name": "test_unknown_unit_is_rejected",
@@ -182,7 +192,7 @@
    ],
    "cases": 7,
    "failed": 0,
-   "time_s": 0.001
+   "time_s": 0.0
   },
   {
    "name": "test_every_single_byte_truncation_is_rejected",
@@ -272,7 +282,7 @@
    ],
    "cases": 1,
    "failed": 0,
-   "time_s": 1.096
+   "time_s": 1.462
   },
   {
    "name": "test_same_seed_same_result",
@@ -282,7 +292,7 @@
    ],
    "cases": 1,
    "failed": 0,
-   "time_s": 0.335
+   "time_s": 0.434
   }
  ]
 }

@@ -74,8 +74,8 @@ When a requirement gets a new revision, each artifact written against the earlie
 ## Change requests to date
 {{ecrs}}
 
-=== CAIRN-PLN-003 | Digital Thread and MBSE Plan | Management | B | 2026-11-12
-hist: A 2026-02-05 First issue; B 2026-11-12 AI assistant rules added
+=== CAIRN-PLN-003 | Digital Thread and MBSE Plan | Management | C | 2026-12-26
+hist: A 2026-02-05 First issue; B 2026-11-12 AI assistant rules added; C 2026-12-26 Engineering domains and system map
 ## Purpose
 This plan explains how engineering data stays connected, so that a question about any one item can be answered from the whole record.
 
@@ -106,6 +106,13 @@ A link that someone types can go stale. Where possible the thread finds links in
 - Tests link through requirement markers that run with the test.
 - CAD and the bill of materials link through the parameters that size and weigh them.
 
+## Engineering domains
+Every item belongs to one of eleven engineering domains. The domain says which discipline owns the item. It does not limit who may use it.
+
+{{domains}}
+
+The system map in the console draws every item as a dot in its domain and every link that crosses between domains. It answers a question that a requirements matrix cannot: which disciplines must talk to each other, and about what. A change can be followed outward one step at a time. The first step shows what the change touches directly, and each later step shows what the step before it touches.
+
 ## Automated checks
 The build fails if a document refers to an unknown identifier, if a formula cannot be evaluated, or if the model does not parse. It reports, without failing, requirements with no verification, suspect links and failed results.
 
@@ -115,8 +122,8 @@ The build fails if a document refers to an unknown identifier, if a formula cann
 - It may draft a change. It cannot approve one or alter a baseline.
 - Computed values come from the model formulas, never from the assistant's own arithmetic.
 
-=== CAIRN-PLN-004 | Risk Management Plan and Register | Management | C | 2026-12-15
-hist: A 2026-02-12 First issue; B 2026-08-27 Reviewed at CDR; C 2026-12-15 December review
+=== CAIRN-PLN-004 | Risk Management Plan and Register | Management | D | 2026-12-26
+hist: A 2026-02-12 First issue; B 2026-08-27 Reviewed at CDR; C 2026-12-15 December review; D 2026-12-26 Turn model and 12 unit runs
 ## Purpose
 This document explains how risks are scored and lists the present register.
 
@@ -127,13 +134,13 @@ Likelihood and consequence are scored from 1 to 5. The score is their product. A
 | ID | Risk | L | C | Score | Response |
 |---|---|---|---|---|---|
 | RSK-01 | Added equipment takes gross mass over SYS-150 | 4 | 4 | 16 | Hold {{p:massMargin}} margin. Decide ECR-004 with a mass offset |
-| RSK-02 | Speed error in turns stays above SYS-070 | 4 | 3 | 12 | Compare a turn model with a faster antenna. See PR-003 |
+| RSK-02 | Speed error in turns returns with real, less regular manoeuvres | 2 | 3 | 6 | SYS-070 now passes with the turn model of ECR-006. Check it with recorded traffic |
 | RSK-03 | Ice load exceeds antenna strength in SYS-210 | 3 | 4 | 12 | Finish TC-ANA-07 before any northern site is chosen |
 | RSK-04 | Simulation evidence is challenged by the regulator | 3 | 4 | 12 | Accredit for a narrow use and plan flight trials. See CAIRN-MSV-004 |
 | RSK-05 | Shelter leaks at the cable entry | 3 | 3 | 9 | Redesign the gland plate and repeat the test. See PR-002 |
 | RSK-06 | Power module supply from one source ends | 2 | 4 | 8 | Buy life-of-type spares at the first production lot |
 | RSK-07 | Satellite interference outlasts holdover | 2 | 3 | 6 | Holdover reaches {{p:holdoverError}} in {{p:holdoverHours}}, well inside SYS-260 |
-| RSK-08 | Networks above four units behave differently | 2 | 3 | 6 | Extend the simulation layout to 12 units for SYS-140 |
+| RSK-08 | Large networks overload the fusion node | 2 | 3 | 6 | Accuracy is shown to 12 units for SYS-140. Processor load still has to be measured on the target computer |
 
 ## Trends
 RSK-01 rose from 8 to 16 when ECR-004 was raised. RSK-06 fell after a second supplier passed a sample test in the notional scenario.
