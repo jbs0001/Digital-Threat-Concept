@@ -15,6 +15,7 @@ P, M, NEED, REQ, TC, UC, PART = (model[k] for k in ("params", "measures", "needs
 ev = json.load(open(ROOT / "evidence/network_scenarios.json"))
 SCN = ev["scenarios"]
 SWT = json.load(open(ROOT / "evidence/software_tests.json"))
+ICE = json.load(open(ROOT / "evidence/ice_checks.json"))
 SIM = json.load(open(ROOT / "evidence/simulator_validation.json"))
 HWR = json.load(open(ROOT / "evidence/hardware_records.json"))["records"]
 CHG = json.load(open(ROOT / "changes/changes.json"))
@@ -39,7 +40,7 @@ def num(x, sig=3):
     return r.rstrip("0").rstrip(".") if "." in r else r
 
 
-U = {"1": "", "degC": " °C", "deg": "°", "m2": " m²", "us": " µs", "units": " units", "%": " %", "N.m": " N·m", "kN.m": " kN·m", "degC/W": " °C/W", "W/m2": " W/m²", "modules": " power modules", "aircraft": " aircraft", "sectors": " sectors"}
+U = {"1": "", "degC": " °C", "deg": "°", "m2": " m²", "us": " µs", "units": " units", "%": " %", "N.m": " N·m", "kN.m": " kN·m", "kg/m3": " kg/m³", "degC/W": " °C/W", "W/m2": " W/m²", "modules": " power modules", "aircraft": " aircraft", "sectors": " sectors"}
 unit = lambda u: U.get(u, " " + u)
 val = lambda n: num(V[n]) + unit((P.get(n) or M.get(n))["unit"])
 
@@ -163,6 +164,9 @@ def token(m0):
         n, f = a.split("."); use(["TC-NET-02" if "man" in n else "TC-NET-03" if "loss" in n else "TC-NET-01"]); x = SCN[n][f]
         return str(x) if isinstance(x, int) else f"{x:.1f}"
     if k == "ev120": n, f = a.split("."); return f"{SCN[n][f] * 1.2:.1f}"
+    if k == "ice":
+        use(["TC-ANA-07"])
+        return f"{ICE[a[:-1]]:.0%}" if a.endswith("%") else num(ICE[a])
     if k == "scenarios":
         use(["TC-NET-01", "TC-NET-02", "TC-NET-03", "TC-NET-04"])
         L = {"steady": "Four units, steady", "manoeuvre": "Four units, hard turns", "unit_loss": "One unit lost at 300 s", "three_units": "Three units", "two_units": "Two units", "twelve_units": "Twelve units, wider area", "manoeuvre_v1_2_two_models": "Hard turns, version 1.2 filter", "steady_v1_0_no_registration": "Four units, registration off (version 1.0 behaviour)", "ecr005_15rpm_manoeuvre": "Hard turns at 15 rpm, version 1.2 filter (ECR-005)"}
@@ -262,7 +266,7 @@ def link(a, b, t, **k):
     L.append({"from": a, "to": b, "type": t, **k})
 
 
-ACR = {"psr": "PSR", "ssr": "SSR", "adsb": "ADS-B", "rcs": "RCS", "prf": "PRF", "mtbf": "MTBF", "mtbcf": "MTBCF", "rf": "RF", "imm": "IMM", "lru": "LRU", "mode s": "Mode S", "rsu": "Radar unit", "nfn": "Fusion node", "nmc": "Management centre", "netsim": "Network simulator"}
+ACR = {"psr": "PSR", "ssr": "SSR", "adsb": "ADS-B", "rcs": "RCS", "prf": "PRF", "mtbf": "MTBF", "mtbcf": "MTBCF", "rf": "RF", "imm": "IMM", "lru": "LRU", "mode s": "Mode S", "psr": "PSR", "rsu": "Radar unit", "nfn": "Fusion node", "nmc": "Management centre", "netsim": "Network simulator"}
 def human(s):
     s = re.sub(r"(?<=[a-z0-9])([A-Z])", lambda x: " " + x[1].lower(), s)
     return re.sub(r"\b(" + "|".join(ACR) + r")\b", lambda x: ACR[x[1]], s)
@@ -350,7 +354,7 @@ DOMAINS = {"ops": "Operations", "se": "Systems engineering", "rf": "Radar and RF
 HWD = {"rf": "010 020 060 070 080 130 140 150 160", "mech": "030 040 050 100 110 120 200 210 220 230", "pwr": "090 170 180 190"}
 PARTD = {"rf": "psr ssr adsb transmitter timeUnit", "mech": "pedestal trailer shelter", "pwr": "power cooling", "sw": "processor control nfn tracker registration gateway nmc monitor backhaul", "ms": "netsim", "se": "network rsu"}
 DOCD = {"se": "SPC-001 SPC-002 SPC-003 ARC-001 ICD-003 PLN-001 PLN-003", "rf": "HDD-001 HDD-004 ANA-001", "mech": "HDD-002 HDD-003 ANA-003 ANA-004", "pwr": "ANA-005 ANA-006",
-        "rel": "PLN-005 ANA-007 SAF-002", "saf": "SAF-001 SEC-001", "te": "SPC-004 VER-001 TPR-001 TRP-001 TPR-002 TRP-002 TPR-003 TRP-003", "ms": "ANA-002 ANA-008 ANA-009 MSV-001 MSV-002 MSV-003 MSV-004",
+        "rel": "PLN-005 ANA-007 SAF-002", "saf": "SAF-001 SEC-001", "te": "SPC-004 VER-001 TPR-001 TRP-001 TPR-002 TRP-002 TPR-003 TRP-003", "ms": "ANA-002 ANA-008 ANA-009 ANA-010 MSV-001 MSV-002 MSV-003 MSV-004",
         "sw": "SDP-001 SRS-001 SRS-002 SDD-001 SDD-002 IDD-001 SVD-001 ICD-001 ICD-002", "cm": "PLN-002 PLN-004"}
 VALD = [("rel", "[mM]tb|DownTime|Availability"), ("saf", "fence|exposure"), ("mech", "Mass|mass|antenna(Width|Height|Centre|Drag)|yaw|Wind|wind|bearing|drive|outrigger|overturning|stability|rotationRate|setup"),
         ("pwr", "Power$|generator|battery|solar|cooling|ambient|module|Load$|powerMargin|heat|junction|transmitterEfficiency"), ("sw", "sector|Delay|aircraftPer|bytes|backhaul|clock|holdover|track|software|Latency"),
@@ -366,7 +370,9 @@ def domain(n):
     if t == "part": return PARTB[i.split(".")[-1]]
     if t in ("parameter", "measure"):
         if n["name"] in ("averageRfPower", "psrPeakPower"): return "rf"
-        if n["name"] in ("transponderPower",): return "rf"
+        if n["name"] in ("transponderPower", "faceIce", "icePermittivity", "iceLoss", "icedDetectionRange"): return "rf"
+        if n["name"] in ("heaterDemand", "icingLoad", "coldCoolingPower", "rainHeating", "icingTemperatureRise"): return "pwr"
+        if re.match("ic(e|ing)|cold|panel|skin|slot|support", n["name"]): return "mech"
         if n["name"].startswith("backhaul"): return "sw"
         return next((d for d, r in VALD if re.search(r, n["name"])), None) or sys.exit(f"no domain for {n['name']}")
     if t == "document": return DOCB[i[6:]]
@@ -387,7 +393,7 @@ audit = {"items": len(N), "links": len(L), "isolated": [i for i in N if not deg[
          "requirements_without_verification": [r for r in REQ if VD[r] == "No verification"],
          "system_requirements_failed": [r for r in REQ if VD[r] == "Fail"], "planned": [r for r in REQ if VD[r] == "Planned"], "partial": [r for r in REQ if VD[r] == "Partial"],
          "software_requirements_without_code": [r for r in REQ if r[:2] == "SW" and "RDP" not in r and not any(r in c for c in code.values())],
-         "suspect_links": suspect, "open_problems": [e["id"] for e in CHG["prs"] if e["status"] == "Open"], "open_changes": [e["id"] for e in CHG["ecrs"] if e["status"] != "Approved"]}
+         "suspect_links": suspect, "open_problems": [e["id"] for e in CHG["prs"] if e["status"] == "Open"], "open_changes": [e["id"] for e in CHG["ecrs"] if e["status"] not in ("Approved", "Rejected")]}
 json.dump(audit, open(ROOT / "data/audit.json", "w"), indent=1)
 for d in DOCS.values():
     d["html"] = markdown.markdown(d["md"], extensions=["tables", "fenced_code"])

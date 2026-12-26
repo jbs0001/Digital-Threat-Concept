@@ -123,6 +123,13 @@ for i, (n, k) in enumerate([("Version 1.2", "manoeuvre_v1_2_two_models"), ("Vers
 a.axvline(20, color=INK, lw=2); a.text(20.2, 2.42, "Limit 20 m/s", fontsize=9)
 a.set(yticks=range(3), yticklabels=["Version 1.3, turn model", "Version 1.2 at 15 rpm", "Version 1.2"], xlabel="Speed error in hard turns, m/s RMS", xlim=(0, 33)); save(f, "turnspeed")
 
+ice = json.load(open(ROOT / "evidence/ice_checks.json"))
+f, a = plt.subplots(figsize=(8, 3.4)); x, _, y = zip(*ice["curve"])
+a.plot(x, y, color=BLUE, lw=2.6); a.axhline(60, color=RED, lw=1.3, ls="--"); a.text(.3, 60.25, "Required range, 60 NM", color=RED, fontsize=9)
+for mm, t, dx, dy, ha in ((2, "Heated face, 2 mm (ECR-008)", 1.2, .9, "left"), (13, "Design storm, 13 mm", 0, -1.75, "center")):
+    q = v["icedDetectionRange"] if mm == 13 else float(np.interp(mm, x, y)); a.plot(mm, q, "o", color=BLUE if q >= 60 else RED, ms=8, zorder=5); a.annotate(f"{t}\n{q:.1f} NM", (mm, q), (mm + dx, q + dy), fontsize=9.5, ha=ha)
+a.set(xlabel="Ice on the antenna face, mm", ylabel="Detection range, NM", xlim=(0, 30), ylim=(55.5, 69.5)); save(f, "ice")
+
 # --- general arrangement drawing -----------------------------------------
 import cairosvg
 from PIL import Image, ImageChops

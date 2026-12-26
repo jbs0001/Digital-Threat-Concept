@@ -99,8 +99,9 @@ package CAIRN_Requirements {
             require constraint { baseline.junctionTemperature <= 135.0 }
         }
         requirement <'SYS-210'> icing {
-            doc /* A unit shall operate with 13 mm of radial ice on the antenna. */
-            @Control { rev = "A"; method = "A"; }
+            doc /* A unit shall detect the reference target of SYS-010 at 60 NM in an ice storm that leaves 13 mm of radial ice on unprotected surfaces. */
+            @Control { rev = "B"; method = "A"; }
+            require constraint { baseline.icedDetectionRange >= 60.0 }
         }
         requirement <'SYS-220'> powerReserve {
             doc /* Peak electrical load shall leave at least 20 percent of generator rating unused. */
@@ -177,6 +178,7 @@ package CAIRN_Requirements {
         requirement <'HW-050'> antennaIce {
             doc /* The primary antenna structure shall carry 13 mm radial ice at operational wind without permanent deformation. */
             @Control { rev = "A"; method = "A"; }
+            require constraint { baseline.icedStrengthFactor >= 1.5 }
         }
         requirement <'HW-060'> peakPower {
             doc /* The transmitter shall deliver at least 14 kW peak at the antenna port. */

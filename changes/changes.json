@@ -163,9 +163,9 @@
   {
    "id": "ECR-004",
    "title": "Add electric de-icing to the primary antenna",
-   "status": "In review",
+   "status": "Rejected",
    "date": "2026-12-08",
-   "reason": "The ice load analysis is still open and the sponsor wants a northern deployment option.",
+   "reason": "Raised while the ice analysis was open. Rejected because it breaks SYS-150 and HW-040, and because it paid for a larger generator that is not needed. Replaced by ECR-008.",
    "params": {
     "deicingPower": [
      0.0,
@@ -220,6 +220,61 @@
     "trackerTurnModel": [
      0.0,
      1.0
+    ]
+   }
+  },
+  {
+   "reqs": {
+    "SYS-210": [
+     "A",
+     "B",
+     "A unit shall operate with 13 mm of radial ice on the antenna."
+    ]
+   },
+   "limits": {},
+   "id": "ECR-007",
+   "title": "Say what operating with ice means",
+   "status": "Approved",
+   "date": "2026-12-26",
+   "reason": "SYS-210 asked a unit to operate with ice but set no measure of success. The ice analysis needs one. The detection requirement of SYS-010 is the measure that matters to controllers.",
+   "params": {}
+  },
+  {
+   "id": "ECR-008",
+   "title": "Heat the antenna face, without a larger generator",
+   "status": "In review",
+   "date": "2026-12-26",
+   "reason": "The ice analysis shows that ice on the antenna face cuts detection range below 60 NM. See PR-005. A 5 kW heated face keeps it clear. The heater and the cooling unit never peak together, so the present generator is large enough. HW-040 is a derived limit and rises from 800 to 870 kg. SYS-150 still holds.",
+   "params": {
+    "faceIce": [
+     13.0,
+     2.0
+    ],
+    "deicingPower": [
+     0.0,
+     5.0
+    ],
+    "psrAntennaMass": [
+     780.0,
+     860.0
+    ],
+    "pedestalMass": [
+     1240.0,
+     1265.0
+    ]
+   },
+   "limits": {
+    "HW-040": [
+     800.0,
+     870.0
+    ]
+   },
+   "reqs": {
+    "HW-040": [
+     "B",
+     "C",
+     "The primary antenna assembly mass shall not exceed 800 kg.",
+     "The primary antenna assembly mass shall not exceed 870 kg."
     ]
    }
   }
@@ -288,6 +343,22 @@
    ],
    "ecr": null,
    "text": "The age check ran after association, so a late plot outside the gate started a new track. Found by test_late_plot_is_counted_and_ignored. The check now runs first. Fixed in tracker 1.2."
+  },
+  {
+   "id": "PR-005",
+   "title": "Ice on the antenna face cuts detection range",
+   "status": "Open",
+   "severity": "Major",
+   "opened": "2026-12-26",
+   "closed": null,
+   "reqs": [
+    "SYS-210"
+   ],
+   "tcs": [
+    "TC-ANA-07"
+   ],
+   "ecr": "ECR-008",
+   "text": "13 mm of ice is close to a quarter wavelength inside the ice at 2800 MHz, which is nearly the worst thickness for reflection. Detection range falls below 60 NM. The structure itself is strong enough. ECR-008 proposes a heated antenna face."
   }
  ]
 }

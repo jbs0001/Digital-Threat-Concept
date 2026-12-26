@@ -1,6 +1,6 @@
 {
- "items": 412,
- "links": 1566,
+ "items": 440,
+ "links": 1692,
  "isolated": [],
  "needs_without_requirement": [],
  "requirements_without_parent": [],
@@ -9,14 +9,13 @@
   "SW-NMS-060"
  ],
  "system_requirements_failed": [
+  "SYS-210",
   "HW-210"
  ],
  "planned": [
-  "SYS-210",
   "SYS-290",
   "SYS-300",
-  "SYS-310",
-  "HW-050"
+  "SYS-310"
  ],
  "partial": [],
  "software_requirements_without_code": [
@@ -37,10 +36,11 @@
   ]
  ],
  "open_problems": [
-  "PR-002"
+  "PR-002",
+  "PR-005"
  ],
  "open_changes": [
-  "ECR-004",
-  "ECR-005"
+  "ECR-005",
+  "ECR-008"
  ]
 }

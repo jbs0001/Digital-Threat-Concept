@@ -1,5 +1,5 @@
-=== CAIRN-VER-001 | System Verification and Validation Plan | Verification | C | 2026-11-10
-hist: A 2026-03-05 First issue; B 2026-08-20 Critical Design Review; C 2026-11-10 Network test readiness
+=== CAIRN-VER-001 | System Verification and Validation Plan | Verification | D | 2026-12-26
+hist: A 2026-03-05 First issue; B 2026-08-20 Critical Design Review; C 2026-11-10 Network test readiness; D 2026-12-26 Ice regression added
 ## Purpose
 This plan defines how each requirement will be shown to be met, and how the complete network will be shown to serve its users.
 
@@ -23,6 +23,7 @@ A change is followed by the cases that it can affect, not by everything.
 |---|---|
 | Rotation rate or drive | TC-ANA-01, TC-ANA-04, TC-ANA-05, TC-FAT-04, TC-NET-01, TC-NET-02, TC-NET-05 |
 | Any mass | TC-ANA-04, TC-FAT-10 |
+| Antenna face, radio frequency or ice protection | TC-ANA-01, TC-ANA-07, TC-FAT-01 |
 | Any electrical load | TC-ANA-05, TC-ANA-06, TC-FAT-08, TC-FAT-09 |
 | Tracker or registration code | TC-SFT-01, TC-SFT-02, TC-NET-01 to TC-NET-04 |
 | Gateway code | TC-SFT-03 |

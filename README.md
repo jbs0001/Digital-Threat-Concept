@@ -9,7 +9,7 @@ The record covers the engineering V from stakeholder needs to accreditation. One
 | Folder | Content |
 |---|---|
 | `model/` | Ten SysML v2 files: needs, requirements, architecture, use cases, behaviour, parameters with formulas, traceability, verification, views |
-| `docs/src/` | Text of 51 documents. Values come in through tokens such as `{{p:rotationRate}}` |
+| `docs/src/` | Text of 52 documents. Values come in through tokens such as `{{p:rotationRate}}` |
 | `docs/word/`, `docs/pdf/` | The same documents as Word and PDF files |
 | `software/` | Fusion tracker, sensor registration, ASTERIX gateway, health monitor, network simulator and tests |
 | `cad/` | Script, STEP and GLB assembly, parts list and general arrangement drawing |
@@ -45,6 +45,8 @@ Open http://localhost:8000. The AI agents use Claude when the console runs as a 
 3. `python tools/apply_change.py draft.json` writes the values into the SysML model. It refuses if a passing requirement would fail, or if the model has moved on since the request was written.
 4. `tools/build_all.sh` runs the tests and scenarios again and rebuilds CAD, figures, documents and thread. Use `--fast` to skip the scenarios.
 
+To try the loop on a request that is ready for a decision, run `python tools/apply_change.py ECR-008`. It should turn SYS-210 from failing to passing.
+
 A few sentences in the documents discuss specific results in words. Read the affected documents after a change. The console lists them.
 
 ## What is real and what is not
@@ -68,7 +70,8 @@ Some gaps were placed on purpose so that the thread has something to find. Other
 | Speed error in hard turns failed SYS-070 (PR-003, fixed by ECR-006) | Real failure and real fix. Speed error went from about 28 to 15 m/s |
 | A late plot could start a false track (PR-004, fixed) | Real defect found by a test |
 | 15 rpm breaks the power reserve and would not have fixed the speed error | Real result of the model and the simulation |
-| De-icing breaks the mass limit (ECR-004) | Placed |
+| 13 mm of ice cuts detection range below 60 NM (PR-005, open) | Real result of the ice analysis |
+| De-icing with a larger generator breaks the mass limit (ECR-004, rejected) | Placed |
 | Support plan written against old mass limits | Placed |
 | Session lock has no code and no test | Placed |
 | Water in the shelter (PR-002) | Placed |

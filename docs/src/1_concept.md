@@ -44,8 +44,8 @@ A fixed radar is lost on a Tuesday evening. Two units leave the depot on Wednesd
 - The network supports separation decisions. It does not make them.
 - Terrain shadowing must be studied for each real site. The reference network assumes open terrain.
 
-=== CAIRN-CON-002 | Stakeholder Needs Report | Concept | A | 2026-01-28
-hist: A 2026-01-28 First issue
+=== CAIRN-CON-002 | Stakeholder Needs Report | Concept | B | 2026-12-26
+hist: A 2026-01-28 First issue; B 2026-12-26 Weather and mass conflict updated
 ## Purpose
 This report records what each stakeholder group needs, how the needs were gathered, and how they were ranked. The needs themselves are held in the model file 03_CAIRN_Needs.sysml.
 
@@ -68,7 +68,7 @@ Groups ranked needs by what would happen if the need were not met.
 ## Conflicts between needs
 **Accuracy and transport.** NEED-03 favours a wide antenna and NEED-06 limits what fits on a road. A folding antenna resolves this at the cost of mass and hinges. HW-030 and HW-040 carry the result.
 
-**Weather and mass.** NEED-09 favours stiffer structures and ice protection. NEED-06 limits gross mass. This conflict is still active in ECR-004.
+**Weather and mass.** NEED-09 favours stiffer structures and ice protection. NEED-06 limits gross mass. ECR-004 lost this conflict and was rejected. ECR-008 proposes ice protection that fits inside the mass limit.
 
 **Remote control and protection.** NEED-07 opens every unit to control over a network, and NEED-12 demands protection from misuse. SYS-290 and SYS-300 set the balance.
 
@@ -107,8 +107,8 @@ Option B is the closest rival. Even with no weight at all on aircraft without tr
 ## Recommendation
 Define option C. Keep the ADS-B receiver from option B on every unit. It adds little mass and gives the fusion node a reference for aligning the units, which later became ECR-003.
 
-=== CAIRN-CON-004 | Use Case Specification | Concept | B | 2026-06-01
-hist: A 2026-02-20 First issue; B 2026-06-01 Weather use case added
+=== CAIRN-CON-004 | Use Case Specification | Concept | C | 2026-12-26
+hist: A 2026-02-20 First issue; B 2026-06-01 Weather use case added; C 2026-12-26 Ice exception updated
 ## Purpose
 This document expands the nine use cases in 06_CAIRN_UseCases.sysml into steps that can be reviewed with operators and traced to requirements.
 
@@ -144,10 +144,10 @@ This document expands the nine use cases in 06_CAIRN_UseCases.sysml into steps t
 **Normal flow.** The operator reads the fault report remotely and sends one technician with the right part. The technician opens the interlock, replaces the part, and runs a self test. **Success.** Service returns in one visit. **Requirements.** SYS-250, SYS-280, HW-220.
 
 ## UC-09 Operate through weather
-**Normal flow.** The unit works to {{p:operationalWind}}. Above that it stows with the antenna turning freely, and restarts when the wind drops. **Exception, ice.** The ice case is under study in TC-ANA-07 and ECR-004. **Requirements.** SYS-180, SYS-190, SYS-210.
+**Normal flow.** The unit works to {{p:operationalWind}}. Above that it stows with the antenna turning freely, and restarts when the wind drops. **Exception, ice.** Ice on the antenna face shortens primary detection range. Secondary radar and ADS-B are hardly affected. PR-005 and ECR-008 cover the correction. **Requirements.** SYS-180, SYS-190, SYS-210.
 
-=== CAIRN-SPC-001 | System Specification | Requirements | C | 2026-10-30
-hist: A 2026-03-12 System Requirements Review; B 2026-08-13 ECR-001 and ECR-002; C 2026-10-30 ECR-003
+=== CAIRN-SPC-001 | System Specification | Requirements | D | 2026-12-26
+hist: A 2026-03-12 System Requirements Review; B 2026-08-13 ECR-001 and ECR-002; C 2026-10-30 ECR-003; D 2026-12-26 ECR-007, meaning of operation with ice
 ## Scope
 This specification sets the requirements for the CAIRN network and for each radar surveillance unit. The text is generated from 05_CAIRN_Requirements.sysml, which is the authoritative source.
 
@@ -199,7 +199,7 @@ Each requirement has an identifier, a revision and a verification method: A for 
 | SYS-180 | 28 m/s is 55 knots, near the limit for airport operations. |
 | SYS-190 | 45 m/s is 100 miles an hour. A factor of 1.5 is usual for temporary structures. |
 | SYS-200 | Covers the continental United States outside the far north. |
-| SYS-210 | 13 mm is a moderate ice storm. |
+| SYS-210 | 13 mm is a moderate ice storm. Revision B measures success by detection range, because a unit that turns but cannot see is not operating. |
 | SYS-220 | Generators lose output with age and altitude. |
 | SYS-230 | Longer than a generator start and long enough to shut down cleanly. |
 | SYS-240 | Sites have no staff. |
@@ -215,8 +215,8 @@ Each requirement has an identifier, a revision and a verification method: A for 
 ## Reference documents
 Interface content is in CAIRN-ICD-001 and CAIRN-ICD-002. Verification planning is in CAIRN-VER-001. The full trace is in CAIRN-SPC-004.
 
-=== CAIRN-SPC-002 | Radar Surveillance Unit Specification | Requirements | B | 2026-08-13
-hist: A 2026-06-04 Preliminary Design Review; B 2026-08-13 ECR-002 mass limits
+=== CAIRN-SPC-002 | Radar Surveillance Unit Specification | Requirements | C | 2026-12-26
+hist: A 2026-06-04 Preliminary Design Review; B 2026-08-13 ECR-002 mass limits; C 2026-12-26 HW-050 now computed
 ## Scope
 This specification covers the hardware of one radar surveillance unit and its radar data processing software. Requirements derive from CAIRN-SPC-001.
 
@@ -273,8 +273,8 @@ Each unit has a committed rate of {{p:backhaulRate}}. At {{p:aircraftPerUnit}} t
 | Memory load | 50 percent | Track history and logs |
 | Restart to first tracks | 60 seconds | Standby covers the gap |
 
-=== CAIRN-SPC-004 | Requirements Traceability and Verification Matrix | Requirements | E | 2026-12-26
-hist: A 2026-03-12 First issue; B 2026-06-04 Allocated baseline; C 2026-08-27 Product baseline; D 2026-12-22 Results to date; E 2026-12-26 Results with tracker 1.3
+=== CAIRN-SPC-004 | Requirements Traceability and Verification Matrix | Requirements | F | 2026-12-26
+hist: A 2026-03-12 First issue; B 2026-06-04 Allocated baseline; C 2026-08-27 Product baseline; D 2026-12-22 Results to date; E 2026-12-26 Results with tracker 1.3; F 2026-12-26 Ice results
 ## Purpose
 This matrix shows where each requirement comes from, what satisfies it, how it is verified and the present result. It is built from the model and the evidence files each time the document set is built.
 

@@ -3,6 +3,7 @@ package CAIRN_Parameters {
 
     private import ScalarValues::*;
     private import RealFunctions::*;
+    private import TrigFunctions::*;
     private import CAIRN_Metadata::*;
 
     part def DesignParameters {
@@ -332,6 +333,66 @@ package CAIRN_Parameters {
             doc /* Coordinated turn model enabled in the fusion tracker (1 yes, 0 no). */
             @Parameter { id = "P-081"; unit = "1"; }
         }
+        attribute iceThickness : Real = 13.0 {
+            doc /* Radial ice on unprotected surfaces in the design ice storm. */
+            @Parameter { id = "P-082"; unit = "mm"; }
+        }
+        attribute faceIce : Real = 13.0 {
+            doc /* Ice left on the antenna face in the design ice storm. Equal to the radial ice when the face is not heated. */
+            @Parameter { id = "P-083"; unit = "mm"; }
+        }
+        attribute iceDensity : Real = 900.0 {
+            doc /* Density of glaze ice. */
+            @Parameter { id = "P-084"; unit = "kg/m3"; }
+        }
+        attribute icePermittivity : Real = 3.17 {
+            doc /* Relative permittivity of solid ice at S-band. */
+            @Parameter { id = "P-085"; unit = "1"; }
+        }
+        attribute iceDragFactor : Real = 1.15 {
+            doc /* Increase in wind force from the larger and rougher iced shape. */
+            @Parameter { id = "P-086"; unit = "1"; }
+        }
+        attribute coldFrictionFactor : Real = 1.3 {
+            doc /* Increase in bearing friction from cold grease and ice weight. */
+            @Parameter { id = "P-087"; unit = "1"; }
+        }
+        attribute icingWind : Real = 20.0 {
+            doc /* Highest wind taken to occur together with freezing rain. */
+            @Parameter { id = "P-088"; unit = "m/s"; }
+        }
+        attribute icingTemperatureRise : Real = 5.0 {
+            doc /* Temperature of a heated face above the air, from -3 to 2 degC. */
+            @Parameter { id = "P-089"; unit = "K"; }
+        }
+        attribute rainHeating : Real = 0.4 {
+            doc /* Heat taken up by rain that strikes the heated face. */
+            @Parameter { id = "P-090"; unit = "kW"; }
+        }
+        attribute coldCoolingPower : Real = 1.5 {
+            doc /* Cooling unit electrical load in icing weather. */
+            @Parameter { id = "P-091"; unit = "kW"; }
+        }
+        attribute panelDepth : Real = 0.17 {
+            doc /* Depth of the antenna panel between its skins. */
+            @Parameter { id = "P-092"; unit = "m"; }
+        }
+        attribute skinThickness : Real = 0.001 {
+            doc /* Thickness of each aluminium skin. */
+            @Parameter { id = "P-093"; unit = "m"; }
+        }
+        attribute slotFactor : Real = 0.5 {
+            doc /* Share of the skin section that still carries load beside the slots. */
+            @Parameter { id = "P-094"; unit = "1"; }
+        }
+        attribute skinYield : Real = 240.0 {
+            doc /* Yield strength of the skin alloy, 6061-T6. */
+            @Parameter { id = "P-095"; unit = "MPa"; }
+        }
+        attribute supportHalfSpacing : Real = 0.52 {
+            doc /* Distance from the centreline to each antenna support rail. */
+            @Parameter { id = "P-096"; unit = "m"; }
+        }
     }
 
     part def PerformanceAnalysis :> DesignParameters {
@@ -413,12 +474,16 @@ package CAIRN_Parameters {
             doc /* Transmitter electrical load. */
             @Measure { id = "M-019"; unit = "kW"; }
         }
-        attribute totalLoad : Real = transmitterPower + ssrPower + processingPower + coolingPower + controlPower + deicingPower + drivePower {
-            doc /* Peak electrical load of one unit. */
+        attribute totalLoad : Real = transmitterPower + ssrPower + processingPower + coolingPower + controlPower + drivePower {
+            doc /* Electrical load on the hottest windy day, with cooling at full power. */
             @Measure { id = "M-020"; unit = "kW"; }
         }
-        attribute powerMargin : Real = (1.0 - totalLoad / generatorRating) * 100.0 {
-            doc /* Unused share of generator rating at peak load. */
+        attribute icingLoad : Real = transmitterPower + ssrPower + processingPower + coldCoolingPower + controlPower + deicingPower + (windTorque * (icingWind / operationalWind) ** 2.0 * iceDragFactor + bearingFriction * coldFrictionFactor) * rotationRate * 0.10472 / driveEfficiency / 1000.0 {
+            doc /* Electrical load in the design ice storm, with de-icing on and cooling low. */
+            @Measure { id = "M-041"; unit = "kW"; }
+        }
+        attribute powerMargin : Real = (1.0 - max(totalLoad, icingLoad) / generatorRating) * 100.0 {
+            doc /* Unused share of generator rating at the higher of the two peak loads. */
             @Measure { id = "M-021"; unit = "%"; }
         }
         attribute batteryTime : Real = batteryEnergy * batteryDepth / (processingPower + controlPower) * 60.0 {
@@ -464,6 +529,38 @@ package CAIRN_Parameters {
         attribute exposureDistance : Real = sqrt(averageRfPower * 1000.0 * 10.0 ** (psrAntennaGain / 10.0) * psrAzBeamwidth / 360.0 / (12.56637 * exposureLimit)) {
             doc /* Distance in the main beam at which rotation-averaged power density falls to the public limit. */
             @Measure { id = "M-032"; unit = "m"; }
+        }
+        attribute iceLoss : Real = 20.0 * log10(1.0 + (icePermittivity - 1.0) ** 2.0 / (4.0 * icePermittivity) * sin(6.283185 / psrWavelength * sqrt(icePermittivity) * faceIce / 1000.0) ** 2.0) {
+            doc /* Two-way loss of a flat ice layer on the antenna face at the primary radar frequency. */
+            @Measure { id = "M-033"; unit = "dB"; }
+        }
+        attribute icedDetectionRange : Real = psrDetectionRange * 10.0 ** (0.0 - iceLoss / 40.0) {
+            doc /* Range for 80 percent detection of the reference target with ice on the antenna face. */
+            @Measure { id = "M-034"; unit = "NM"; }
+        }
+        attribute iceMass : Real = (2.0 * antennaWidth * antennaHeight + 2.0 * (antennaWidth + antennaHeight) * panelDepth) * iceThickness / 1000.0 * iceDensity {
+            doc /* Mass of ice on an unheated primary antenna. */
+            @Measure { id = "M-035"; unit = "kg"; }
+        }
+        attribute icedWingMoment : Real = 0.5 * 1.225 * operationalWind ** 2.0 * antennaDragCoefficient * iceDragFactor * antennaHeight * (antennaWidth / 2.0 - supportHalfSpacing) ** 2.0 / 2.0 {
+            doc /* Bending moment in the antenna panel at a support rail, iced, at operational wind. */
+            @Measure { id = "M-036"; unit = "N.m"; }
+        }
+        attribute icedStrengthFactor : Real = skinYield * 1000000.0 * antennaHeight * skinThickness * panelDepth * slotFactor / icedWingMoment {
+            doc /* Yield strength divided by the highest skin stress, iced, at operational wind. */
+            @Measure { id = "M-037"; unit = "1"; }
+        }
+        attribute icedDrivePower : Real = (windTorque * iceDragFactor + bearingFriction * coldFrictionFactor) * rotationRate * 0.10472 / driveEfficiency / 1000.0 {
+            doc /* Drive input power with ice at operational wind. */
+            @Measure { id = "M-038"; unit = "kW"; }
+        }
+        attribute icedDriveMargin : Real = (driveRatedPower / icedDrivePower - 1.0) * 100.0 {
+            doc /* Drive power margin with ice at operational wind. */
+            @Measure { id = "M-039"; unit = "%"; }
+        }
+        attribute heaterDemand : Real = 0.037 * (icingWind * antennaHeight / 0.0000135) ** 0.8 * 0.71 ** 0.3333 * 0.024 / antennaHeight * antennaWidth * antennaHeight * icingTemperatureRise / 1000.0 + rainHeating {
+            doc /* Heat needed to keep the antenna face free of ice in the design ice storm. */
+            @Measure { id = "M-040"; unit = "kW"; }
         }
     }
 

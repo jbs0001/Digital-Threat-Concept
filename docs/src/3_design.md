@@ -180,8 +180,8 @@ Both ends present certificates issued by the network operator. Links use mutual 
 ## Data rate
 At {{p:aircraftPerUnit}} and {{p:bytesPerPlot}} per plot, the average load is {{p:backhaulLoad}} of the committed rate.
 
-=== CAIRN-ICD-003 | Interface Control Document: Unit Internal Interfaces | Architecture | B | 2026-08-13
-hist: A 2026-06-20 First issue; B 2026-08-13 Drive supply raised for ECR-001 motor
+=== CAIRN-ICD-003 | Interface Control Document: Unit Internal Interfaces | Architecture | C | 2026-12-26
+hist: A 2026-06-20 First issue; B 2026-08-13 Drive supply raised for ECR-001 motor; C 2026-12-26 Rotary joint heater circuit reserved
 ## Scope
 This document defines mechanical, electrical, signal and fluid interfaces inside a unit.
 
@@ -207,7 +207,7 @@ This document defines mechanical, electrical, signal and fluid interfaces inside
 | Control and communications | 48 V direct current | {{p:controlPower}} | Battery backed |
 
 ## Signals
-The rotary joint has one high power S-band channel, two L-band channels and one fibre slip ring. The encoder gives a 16-bit angle, so one step is 0.0055 degrees, well inside HW-110.
+The rotary joint has one high power S-band channel, two L-band channels and one fibre slip ring. ECR-008 would add a 400 V three-phase power slip ring for the heated antenna face, rated for 5 kW. None is fitted at this baseline. The encoder gives a 16-bit angle, so one step is 0.0055 degrees, well inside HW-110.
 
 ## Interlock chain
 Four access hatches, two emergency stops and the drive guard are wired in series on a 24 V safety loop. An open loop removes motor power through two contactors and blocks the transmitter gate. No software takes part. This implements SYS-280 and HW-120.
@@ -215,8 +215,8 @@ Four access hatches, two emergency stops and the drive guard are wired in series
 ## Coolant
 Water and glycol at 60 to 40, supply temperature up to 55 degC, flow 45 litres per minute, with dry-break couplings at the transmitter.
 
-=== CAIRN-HDD-001 | Antenna Design Description | Hardware design | B | 2026-08-13
-hist: A 2026-06-25 First issue; B 2026-08-13 Fold mechanism mass from ECR-002
+=== CAIRN-HDD-001 | Antenna Design Description | Hardware design | C | 2026-12-26
+hist: A 2026-06-25 First issue; B 2026-08-13 Fold mechanism mass from ECR-002; C 2026-12-26 Ice results and heater proposal
 ## Purpose
 This document describes the primary antenna and the secondary radar antenna.
 
@@ -241,7 +241,9 @@ Two outer panels fold back on six hinges. Locating cones bring the panels to wit
 The panel is an aluminium honeycomb with nine vertical ribs. The design case is wind at {{p:operationalWind}} with a peak yaw torque of {{p:windTorque}}. The stow case is {{p:survivalWind}} with the antenna turning freely.
 
 ## Ice
-No ice protection is fitted at this baseline. TC-ANA-07 will show whether the ribs carry 13 mm of radial ice under HW-050. ECR-004 proposes heating instead.
+No ice protection is fitted at this baseline. CAIRN-ANA-010 shows that the panel carries 13 mm of radial ice with a strength factor of {{p:icedStrengthFactor}} against the 1.5 required by HW-050. The panel is sized for flatness, not strength, so this margin is no surprise.
+
+The radar result is different. Ice on the face reflects part of each pulse, and detection range drops to {{p:icedDetectionRange}}. SYS-210 is not met. ECR-008 proposes a heated film behind the outer skin of the face cover.
 
 ## Secondary radar antenna
 A large vertical aperture array 4.2 m wide sits above the primary antenna and turns with it. Its three beams give the monopulse angle measurement behind HW-130.
@@ -598,8 +600,8 @@ The gateway asks accept_plots before passing a block to the tracker. The answer 
 ## Operator identity
 Functions that change state need an operator name. The calling service authenticates the operator. The monitor refuses an empty name as a last line of defence.
 
-=== CAIRN-IDD-001 | Interface and Data Dictionary | Software | A | 2026-07-22
-hist: A 2026-07-22 First issue
+=== CAIRN-IDD-001 | Interface and Data Dictionary | Software | B | 2026-12-26
+hist: A 2026-07-22 First issue; B 2026-12-26 Ice parameters added
 ## Purpose
 This document lists the data structures shared between software modules and the controlled parameters used across the program.
 

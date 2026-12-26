@@ -122,8 +122,8 @@ The build fails if a document refers to an unknown identifier, if a formula cann
 - It may draft a change. It cannot approve one or alter a baseline.
 - Computed values come from the model formulas, never from the assistant's own arithmetic.
 
-=== CAIRN-PLN-004 | Risk Management Plan and Register | Management | D | 2026-12-26
-hist: A 2026-02-12 First issue; B 2026-08-27 Reviewed at CDR; C 2026-12-15 December review; D 2026-12-26 Turn model and 12 unit runs
+=== CAIRN-PLN-004 | Risk Management Plan and Register | Management | E | 2026-12-26
+hist: A 2026-02-12 First issue; B 2026-08-27 Reviewed at CDR; C 2026-12-15 December review; D 2026-12-26 Turn model and 12 unit runs; E 2026-12-26 Ice analysis finished
 ## Purpose
 This document explains how risks are scored and lists the present register.
 
@@ -133,9 +133,9 @@ Likelihood and consequence are scored from 1 to 5. The score is their product. A
 ## Register
 | ID | Risk | L | C | Score | Response |
 |---|---|---|---|---|---|
-| RSK-01 | Added equipment takes gross mass over SYS-150 | 4 | 4 | 16 | Hold {{p:massMargin}} margin. Decide ECR-004 with a mass offset |
+| RSK-01 | Added equipment takes gross mass over SYS-150 | 2 | 4 | 8 | ECR-004 is rejected. ECR-008 needs 105 kg of the {{p:massMargin}} margin |
 | RSK-02 | Speed error in turns returns with real, less regular manoeuvres | 2 | 3 | 6 | SYS-070 now passes with the turn model of ECR-006. Check it with recorded traffic |
-| RSK-03 | Ice load exceeds antenna strength in SYS-210 | 3 | 4 | 12 | Finish TC-ANA-07 before any northern site is chosen |
+| RSK-03 | Ice on the antenna face shortens detection range below SYS-210 | 4 | 4 | 16 | Decide ECR-008. No site with freezing rain until PR-005 is closed |
 | RSK-04 | Simulation evidence is challenged by the regulator | 3 | 4 | 12 | Accredit for a narrow use and plan flight trials. See CAIRN-MSV-004 |
 | RSK-05 | Shelter leaks at the cable entry | 3 | 3 | 9 | Redesign the gland plate and repeat the test. See PR-002 |
 | RSK-06 | Power module supply from one source ends | 2 | 4 | 8 | Buy life-of-type spares at the first production lot |
@@ -143,7 +143,7 @@ Likelihood and consequence are scored from 1 to 5. The score is their product. A
 | RSK-08 | Large networks overload the fusion node | 2 | 3 | 6 | Accuracy is shown to 12 units for SYS-140. Processor load still has to be measured on the target computer |
 
 ## Trends
-RSK-01 rose from 8 to 16 when ECR-004 was raised. RSK-06 fell after a second supplier passed a sample test in the notional scenario.
+RSK-01 fell back to 8 when ECR-004 was rejected. RSK-03 rose to 16. Its cause changed from strength, which proved ample, to radar performance. RSK-06 fell after a second supplier passed a sample test in the notional scenario.
 
 === CAIRN-PLN-005 | Integrated Logistics Support Plan | Management | A | 2026-06-18
 hist: A 2026-06-18 First issue at the allocated baseline

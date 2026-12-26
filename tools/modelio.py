@@ -4,11 +4,11 @@ The model files are the source of truth. Nothing here holds a requirement, a
 parameter or a link of its own.
 """
 import re
-from math import log10, sqrt
+from math import log10, sin, sqrt
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-FN = {"log10": log10, "sqrt": sqrt, "__builtins__": {}}
+FN = {"log10": log10, "sqrt": sqrt, "sin": sin, "max": max, "__builtins__": {}}
 
 
 def _doc(block):

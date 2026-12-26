@@ -22,6 +22,8 @@ if args[0].endswith(".json"):
     ecr = book["ecrs"][-1]
 else:
     ecr = next((e for e in book["ecrs"] if e["id"] == args[0]), None) or sys.exit(f"no request {args[0]}")
+if ecr["status"] == "Rejected":
+    sys.exit(f"{ecr['id']} was rejected")
 if ecr["status"] == "Approved":
     sys.exit(f"{ecr['id']} is already in the model")
 model, _ = load()
@@ -31,10 +33,11 @@ for n, (old, new) in ecr["params"].items():
         sys.exit(f"unknown parameter {n}")
     if abs(now[n] - old) > 1e-9:
         sys.exit(f"{n} is {now[n]} in the model, but the request was written against {old}. Update the request first.")
+limits = {i: v[1] for i, v in ecr.get("limits", {}).items()}
 new = evaluate(model, {n: v[1] for n, v in ecr["params"].items()})
 bad = []
 for i, r in model["reqs"].items():
-    a, b = check(r, now), check(r, new)
+    a, b = check(r, now), check({**r, "constraint": [*r["constraint"][:2], limits[i]]} if i in limits else r, new)
     if a != b:
         print(i, "passes" if b else "FAILS", "after the change:", r["constraint"][0], round(new[r["constraint"][0]], 3))
     if a and not b:
@@ -59,6 +62,10 @@ for i, (old, new, was, *now_text) in ecr["reqs"].items():
     b = s.index("@Control", a)
     e = s.index("\n", b)
     s = s[:a] + s[a:b].replace(was, now_text[0]) + s[b:e].replace(f'rev = "{old}"', f'rev = "{new}"') + s[e:]
+for i, v in limits.items():
+    a = s.index("require constraint", s.index(f"requirement <'{i}'>"))
+    e = s.index("}", a)
+    s = s[:a] + re.sub(r"[\d.]+(?= $)", str(float(v)), s[a:e]) + s[e:]
 f.write_text(s)
 ecr["status"] = "Approved"
 json.dump(book, open(path, "w"), indent=1)

@@ -77,8 +77,8 @@ Each unit has a small constant error in north alignment and range. Averaging doe
 ## Conclusion
 The error was in the motion model, not in the update rate. ECR-006 closes PR-003.
 
-=== CAIRN-ANA-003 | Mass Properties and Transport Analysis | Analysis | B | 2026-08-13
-hist: A 2026-05-28 First issue; B 2026-08-13 Trailer and antenna mass of ECR-002
+=== CAIRN-ANA-003 | Mass Properties and Transport Analysis | Analysis | C | 2026-12-26
+hist: A 2026-05-28 First issue; B 2026-08-13 Trailer and antenna mass of ECR-002; C 2026-12-26 ECR-004 rejected, ECR-008 assessed
 ## Question
 Does a unit meet its transport mass limit, and how much room is left?
 
@@ -93,8 +93,10 @@ Gross mass is {{p:grossMass}} against a limit of {{p:grossMassLimit}}. The margi
 ## Check against the scale
 The first unit weighed 13342 kg in TC-FAT-10. That is 47 kg above the estimate, or 0.4 percent. The difference is mostly paint, sealant and cable clamps.
 
-## Effect of ECR-004
-Antenna de-icing adds 95 kg to the antenna and needs a larger generator that adds 260 kg. Gross mass would reach 13650 kg and exceed SYS-150 by 50 kg. The antenna would also exceed HW-040. The request cannot be approved as written.
+## Effect of ice protection
+ECR-004 added 95 kg to the antenna and 260 kg for a larger generator. Gross mass would have reached 13650 kg, 50 kg over SYS-150. It was rejected.
+
+ECR-008 keeps the present generator, because CAIRN-ANA-010 shows that the heater and the cooling unit never peak together. It adds 80 kg to the antenna and 25 kg to the pedestal for a power slip ring. Gross mass would be 13400 kg, which leaves 200 kg. The antenna limit in HW-040 is derived from SYS-150 and SYS-190. Both still hold, so the limit may rise to 870 kg.
 
 ## Ways to recover mass
 | Option | Saving | Comment |
@@ -103,8 +105,8 @@ Antenna de-icing adds 95 kg to the antenna and needs a larger generator that add
 | Aluminium outriggers | 180 kg | Longer lead time |
 | Remove the generator and rely on grid power | 1100 kg | Conflicts with NEED-05 |
 
-=== CAIRN-ANA-004 | Wind Loading, Drive and Stability Analysis | Analysis | B | 2026-06-28
-hist: A 2026-05-02 First issue; B 2026-06-28 Rotation rate of ECR-001
+=== CAIRN-ANA-004 | Wind Loading, Drive and Stability Analysis | Analysis | C | 2026-12-26
+hist: A 2026-05-02 First issue; B 2026-06-28 Rotation rate of ECR-001; C 2026-12-26 Iced drive case added
 ## Question
 Can the drive hold speed at operational wind, and does the unit stay upright at survival wind?
 
@@ -123,7 +125,7 @@ Wind torque on a rotating flat antenna swings between driving and resisting. The
 For stability the antenna is taken face on to the wind. Two effects are left out and they pull in opposite directions. Wind on the shelter would add roughly a quarter to the moment. In free rotation the antenna would sit mostly edge on, which takes away far more than that. The result of {{p:stabilityFactor}} is therefore expected to be pessimistic, but the combined case has not been calculated.
 
 ## Open item
-Calculate the combined antenna and shelter case for SYS-190. Ice load is also not included. TC-ANA-07 covers it for SYS-210 and HW-050.
+Calculate the combined antenna and shelter case for SYS-190. Ice is covered in CAIRN-ANA-010 for SYS-210 and HW-050.
 
 === CAIRN-ANA-005 | Thermal Analysis | Analysis | A | 2026-07-05
 hist: A 2026-07-05 First issue
@@ -146,22 +148,22 @@ Four fifths of transmitter input becomes heat, so transmitter efficiency drives 
 
 With one of two pumps failed, flow falls to 70 percent and the junction rises by an estimated 9 degC, still inside HW-090. The unit reports degraded and keeps working.
 
-=== CAIRN-ANA-006 | Power Budget Analysis | Analysis | B | 2026-06-29
-hist: A 2026-05-04 First issue; B 2026-06-29 Drive load of ECR-001
+=== CAIRN-ANA-006 | Power Budget Analysis | Analysis | C | 2026-12-26
+hist: A 2026-05-04 First issue; B 2026-06-29 Drive load of ECR-001; C 2026-12-26 Second peak load case for icing weather
 ## Question
 Is the generator large enough, and how long do essential loads run without it?
 
 ## Method
-{{formulas:transmitterPower,totalLoad,powerMargin,batteryTime}}
+{{formulas:transmitterPower,totalLoad,icingLoad,powerMargin,batteryTime}}
 
 ## Load table
-{{measuretable:transmitterPower,drivePower,totalLoad,powerMargin,batteryTime}}
+{{measuretable:transmitterPower,drivePower,totalLoad,icingLoad,powerMargin,batteryTime}}
 {{params:ssrPower,processingPower,coolingPower,controlPower,deicingPower,generatorRating,batteryEnergy,batteryDepth}}
 
 {{fig:power|Peak electrical load against generator rating.}}
 
 ## Discussion
-Peak load assumes operational wind and highest ambient temperature together, which is rare. The 20 percent reserve in SYS-220 covers generator ageing and altitude.
+There are two peak cases. On the hottest windy day cooling runs at full power. In an ice storm cooling is nearly idle, and any de-icing load takes its place. The larger of the two sets the reserve. The hot case assumes operational wind and highest ambient temperature together, which is rare. The 20 percent reserve in SYS-220 covers generator ageing and altitude.
 
 The battery carries processing and control. It bridges a generator start, which takes 30 seconds, and gives staff time to act if the generator does not start.
 
@@ -231,8 +233,62 @@ Which rotation rate gives the best balance of update interval, detection, power 
 ## Recommendation
 Stay at 12.5 rpm and withdraw ECR-005. The cause was in the tracker and is fixed there.
 
-=== CAIRN-SAF-001 | System Safety Assessment | Specialty engineering | C | 2026-12-26
-hist: A 2026-07-30 First issue; B 2026-11-12 Bias hazard updated after PR-001; C 2026-12-26 HAZ-11 controlled by ECR-006
+=== CAIRN-ANA-010 | Antenna Ice Analysis | Analysis | A | 2026-12-26
+hist: A 2026-12-26 First issue
+## Question
+Can a unit carry 13 mm of radial ice, and can it still do its job?
+
+## Answer
+It can carry the ice. It cannot do its job. The structure passes HW-050 with a strength factor of {{p:icedStrengthFactor}}. Detection range falls from {{p:psrDetectionRange}} to {{p:icedDetectionRange}}, so SYS-210 fails. PR-005 records the failure and ECR-008 proposes a heated antenna face.
+
+{{fig:ice|Detection range against ice thickness on the antenna face.}}
+
+## Why ice matters to the radar
+Ice is almost transparent at S-band. It absorbs very little. But its surface reflects, and a layer has two surfaces. When the layer is a quarter wavelength thick, measured inside the ice, the two reflections add. At {{p:psrFrequency}} that thickness is 15 mm. The design storm leaves 13 mm, close to the worst case.
+
+{{formulas:iceLoss,icedDetectionRange}}
+
+The loss is {{p:iceLoss}} for the trip out and back. The unit has {{p:psrRangeMargin}} of margin at 60 NM, so the margin is used up at {{ice:limit_thickness_mm}} mm of ice.
+
+Secondary radar is hardly affected. Its longer wavelength makes the same ice electrically thin, and the loss is {{ice:ssr_loss_1090_db}} dB for a reply against {{p:ssrLinkMargin}} of margin. Controllers would keep every aircraft with a working transponder and lose range on those without one.
+
+## Structure
+{{formulas:iceMass,icedWingMoment,icedStrengthFactor,icedDrivePower,icedDriveMargin}}
+{{measuretable:iceMass,icedWingMoment,icedStrengthFactor,icedDrivePower,icedDriveMargin}}
+
+The wing of the panel, from support rail to tip, is treated as a cantilever under wind. Half of the skin is taken as lost to the slots. The drive keeps {{p:icedDriveMargin}} of margin with ice, cold grease and operational wind together, so SYS-180 is not at risk.
+
+## Heater
+{{formulas:heaterDemand,icingLoad}}
+{{measuretable:heaterDemand,icingLoad,totalLoad,powerMargin}}
+
+Turbulent flow over a flat plate at {{p:icingWind}} sets the heat needed to hold the face at 2 degC in air at -3 degC. The result is {{p:heaterDemand}}. ECR-008 fits 5 kW, 14 percent more.
+
+ECR-004 assumed that this load would add to the hottest day and so called for a larger generator. It would not. In an ice storm the cooling unit draws {{p:coldCoolingPower}}, not {{p:coolingPower}}. With 5 kW of heating the icing case is about 21 kW, still below the hot case of {{p:totalLoad}}.
+
+## Independent checks
+| Quantity | Formula in the model | Independent method | Method |
+|---|---|---|---|
+| Two-way ice loss | {{ice:formula_loss_db}} dB | {{ice:matrix_loss_db}} dB | Transmission matrix with ice absorption |
+| Range with ice | {{ice:formula_range_nm}} NM | {{ice:matrix_range_nm}} NM | Same |
+| Strength factor | {{ice:formula_strength_factor}} | {{ice:fe_strength_factor}} | Beam finite element model, 60 elements |
+
+The finite element model also gives a tip deflection of {{ice:fe_tip_deflection_mm}} mm, about one part in 29 of a wavelength, too small to spoil the beam. Because both structural methods use the same section, this checks the arithmetic and not the choice of section.
+
+## Spread
+Ice thickness, permittivity and radar losses were varied together in 20 000 random draws around the design storm. Range fell below 60 NM in {{ice:share_below_60_unheated%}} of them without heating, and in {{ice:share_below_60_heated%}} with the heated face of ECR-008. The failure does not depend on one unlucky value.
+
+## Limits of the analysis
+- The ice is a flat layer struck head on. Real ice is uneven, which would blur the reflection and could make the loss smaller or larger.
+- Ice touching a slotted array also shifts the tuning of the slots. That effect is not modelled and would add loss.
+- A film of water on a heated face has its own loss. The heated face needs a coating that sheds water, and a wet test.
+- A range test with an ice layer of known thickness should confirm the loss before ECR-008 is closed.
+
+## Recommendation
+Approve ECR-008, then test an iced and a heated antenna panel on the near-field range under TC-FAT-01.
+
+=== CAIRN-SAF-001 | System Safety Assessment | Specialty engineering | D | 2026-12-26
+hist: A 2026-07-30 First issue; B 2026-11-12 Bias hazard updated after PR-001; C 2026-12-26 HAZ-11 controlled by ECR-006; D 2026-12-26 Ice case added to HAZ-03
 ## Purpose
 This assessment identifies hazards to air traffic service, staff and the public, and records how each is controlled.
 
@@ -244,7 +300,7 @@ Functional hazards are ranked by severity from 1 (catastrophic) to 5 (no effect)
 |---|---|---|---|---|
 | HAZ-01 | Track shown in the wrong place and believed | 2 | Registration, consistency test between units | SYS-050, SW-NFT-060 |
 | HAZ-02 | Loss of the whole air picture | 3 | Unit overlap, two fusion nodes | SYS-100, SYS-120 |
-| HAZ-03 | Aircraft missing from the picture | 2 | Primary radar, two-unit coverage | SYS-010, SYS-030 |
+| HAZ-03 | Aircraft missing from the picture | 2 | Primary radar, two-unit coverage. Open for ice storms, see PR-005 | SYS-010, SYS-030, SYS-210 |
 | HAZ-04 | Old track shown as current | 3 | Coasted flag, time of applicability, late plot rule | SW-NFT-080, SW-NFT-090 |
 | HAZ-05 | Two aircraft exchange identity | 2 | Address used in association | SW-NFT-020 |
 | HAZ-06 | False data injected | 2 | Authentication and encryption | SYS-290, SYS-300 |

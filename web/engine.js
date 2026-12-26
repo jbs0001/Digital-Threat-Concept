@@ -17,10 +17,10 @@ async function loadThread(progress) {
 
 /* Small parser for the SysML v2 expressions in the model: + - * / ** ( ) and calls. */
 function compile(src) {
-  const t = src.match(/\d+\.?\d*(?:E-?\d+)?|[A-Za-z]\w*|\*\*|[-+*/()]/g); let i = 0;
-  const FN = { log10: Math.log10, sqrt: Math.sqrt };
+  const t = src.match(/\d+\.?\d*(?:E-?\d+)?|[A-Za-z]\w*|\*\*|[-+*/(),]/g); let i = 0;
+  const FN = { log10: Math.log10, sqrt: Math.sqrt, sin: Math.sin, max: Math.max };
   const chain = (next, ops) => () => { let a = next(); while (ops[t[i]]) { const f = ops[t[i++]], x = a, y = next(); a = (v) => f(x(v), y(v)); } return a; };
-  const atom = () => { const k = t[i++]; if (k === '(') { const e = sum(); i++; return e; } if (k === '-') { const e = power(); return (v) => -e(v); } if (/^\d/.test(k)) return () => +k; if (t[i] === '(' && FN[k]) { i++; const e = sum(); i++; return (v) => FN[k](e(v)); } return (v) => v[k]; };
+  const atom = () => { const k = t[i++]; if (k === '(') { const e = sum(); i++; return e; } if (k === '-') { const e = power(); return (v) => -e(v); } if (/^\d/.test(k)) return () => +k; if (t[i] === '(' && FN[k]) { i++; const a = [sum()]; while (t[i] === ',') { i++; a.push(sum()); } i++; return (v) => FN[k](...a.map((e) => e(v))); } return (v) => v[k]; };
   const power = () => { const a = atom(); if (t[i] === '**') { i++; const b = power(); return (v) => a(v) ** b(v); } return a; };
   const term = chain(power, { '*': (a, b) => a * b, '/': (a, b) => a / b }), sum = chain(term, { '+': (a, b) => a + b, '-': (a, b) => a - b });
   return sum();
@@ -45,7 +45,7 @@ function fmt(x) {
   if (a >= 1000) return Math.round(x).toLocaleString('en-US');
   return String(+x.toPrecision(a >= 100 ? 4 : 3));
 }
-const UNIT = { 1: '', degC: '°C', deg: '°', m2: 'm²', us: 'µs', 'N.m': 'N·m', 'kN.m': 'kN·m', 'degC/W': '°C/W', 'W/m2': 'W/m²' };
+const UNIT = { 1: '', degC: '°C', deg: '°', m2: 'm²', us: 'µs', 'N.m': 'N·m', 'kN.m': 'kN·m', 'kg/m3': 'kg/m³', 'degC/W': '°C/W', 'W/m2': 'W/m²' };
 const unit = (u) => UNIT[u] ?? u ?? '';
 const withUnit = (x, u) => (fmt(x) + ' ' + unit(u)).trim();
 
@@ -60,7 +60,7 @@ function whatIf(changes, limits) {
   const measures = T.measures.filter((m) => Math.abs(next[m.name] - now[m.name]) > 1e-9 * Math.max(1, Math.abs(now[m.name])));
   const touched = uniq([...params.map((n) => T.byName[n].id), ...measures.map((m) => m.id)]);
   const reqs = uniq(touched.flatMap((i) => outs(i, 'constrains'))).map((i) => T.nodes[i]);
-  const flips = reqs.filter((r) => holds(r, now) !== holds(r, next, limits)).map((r) => ({ id: r.id, title: r.title, from: holds(r, now) ? 'Pass' : 'Fail', to: holds(r, next, limits) ? 'Pass' : 'Fail', value: next[r.constraint[0]], limit: r.constraint[2], op: r.constraint[1], unit: T.byName[r.constraint[0]].unit }));
+  const flips = reqs.filter((r) => holds(r, now) !== holds(r, next, limits)).map((r) => ({ id: r.id, title: r.title, from: holds(r, now) ? 'Pass' : 'Fail', to: holds(r, next, limits) ? 'Pass' : 'Fail', value: next[r.constraint[0]], limit: limitOf(r, limits), op: r.constraint[1], unit: T.byName[r.constraint[0]].unit }));
   const cases = uniq([...reqs.flatMap((r) => outs(r.id, 'verified by')), ...params.flatMap((n) => outs(T.byName[n].id, 'input to'))]);
   const documents = uniq(touched.flatMap((i) => outs(i, 'used in', 'listed in'))).filter((i) => T.nodes[i].type === 'document');
   const cad = uniq(params.flatMap((n) => outs(T.byName[n].id, 'sizes')));
